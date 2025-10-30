@@ -1,0 +1,192 @@
+Build a full-stack bilingual (English + Bangla) web app called **Securely**, with color theme #003267 (deep navy) and #009596 (teal).  
+The app is a **B2B payment assurance platform** that connects verified buyers and sellers in Bangladesh to ensure safe business transactions.
+
+## 🔹 CORE CONCEPT
+Securely ensures that every B2B transaction between buyers and sellers is safe, verified, and transparent.  
+Buyers post product requirements (RFQ = Request For Quotation).  
+Verified sellers bid competitively with quotes.  
+Buyers select a seller, Securely holds payment (simulated escrow), and releases funds once delivery is confirmed.
+
+No real payments now — simulate all transaction statuses and commissions as if the platform is fully functional.
+
+---
+
+## 🧩 STRUCTURE
+Create the following pages and routes:
+
+### 🌐 Public Pages
+1. **Landing Page (Home)**
+   - Headline: “Where Every Payment Feels Safe.”
+   - Subheadline: “Bangladesh’s first B2B payment assurance platform built to eliminate fraud, delays, and risk.”
+   - Buttons: “Post Requirement” (buyer signup) and “Become a Verified Seller”
+   - Sections:
+     - Problem → “80% of SMEs in Bangladesh face delayed or failed payments.”
+     - Solution → “Securely bridges trust between buyers and sellers.”
+     - Features Overview
+     - Testimonials
+     - FAQ
+     - “How It Works” video section (placeholder)
+     - Footer with Contact, Terms & Conditions, Privacy, and Language toggle (English/Bangla).
+
+2. **About Us**
+   - Mission, Vision, Values (Safety, Transparency, Growth)
+   - Story of Securely (Founded by Toufiq Islam in 2025, aiming to make payments secure for every Bangladeshi business)
+   - CTA: Join Securely today.
+
+3. **How It Works**
+   - Step 1: Buyer posts requirement (RFQ)
+   - Step 2: Verified sellers submit quotes
+   - Step 3: Buyer selects seller & funds simulated escrow
+   - Step 4: Seller delivers goods, uploads proof
+   - Step 5: Buyer confirms → funds released automatically
+   - Show diagram placeholders and bilingual text.
+
+4. **Contact Page**
+   - Email: support@securelybd.com
+   - Contact Form (name, company, phone, message)
+   - Map placeholder.
+
+5. **Terms & Conditions / Privacy Policy**
+   - Placeholder sections describing data security, user responsibilities, refund & dispute policy.
+   - Include bilingual toggle (English/Bangla).
+
+---
+
+### 🔐 Auth Pages
+6. **Signup / Login**
+   - Separate user types: Buyer | Seller | Admin
+   - Fields: name, company, email, password, NID/Trade License upload
+   - Simple Replit local authentication with Replit DB
+   - Once logged in, redirect based on role.
+
+---
+
+### 💼 Buyer Dashboard
+7. **Dashboard Overview**
+   - Welcome message, total RFQs posted, total successful deals, pending disputes.
+   - Quick Action buttons: “Post New Requirement” | “My RFQs” | “My Orders”
+
+8. **Post Requirement (RFQ) Page**
+   - Form fields: Category, Product Name, Quantity, Budget, Delivery Location, Description
+   - Option to attach specification files (store locally)
+   - Once posted, RFQ appears in seller marketplace.
+
+9. **My RFQs**
+   - Table showing all posted requirements
+   - Status: Open / Bidding / In Progress / Completed / Disputed
+   - Option to view all bids and select a seller.
+
+10. **My Orders**
+    - List of confirmed transactions
+    - Simulated payment escrow: Pending → Funded → Released
+    - Commission: 0.8%–2% auto-deducted from buyer’s simulated balance.
+
+11. **Dispute Center**
+    - Buyers can open disputes with reason + proof.
+    - Simulated resolution messages (example: “Securely mediation approved refund.”)
+
+---
+
+### 🏭 Seller Dashboard
+12. **Dashboard Overview**
+    - Welcome message, total bids submitted, accepted orders, rating (simulation).
+    - Tabs: “Available RFQs” | “My Bids” | “My Orders” | “Profile Settings”
+
+13. **Available RFQs**
+    - Shows all open buyer requirements.
+    - Sellers can bid with price, delivery time, and message.
+
+14. **My Bids**
+    - Track status (Pending / Accepted / Rejected).
+    - Once accepted → move to “My Orders”.
+
+15. **My Orders**
+    - Delivery proof upload (simulated).
+    - “Mark Delivered” button.
+    - Payment simulation: shows escrow → released → earnings summary.
+
+16. **Profile Settings**
+    - Business Name, Category, Address, Verified Badge (boolean toggle).
+    - Editable info stored in Replit DB.
+
+---
+
+### 🧑‍💼 Admin Dashboard
+17. **Overview**
+    - Total Users, Total Transactions, Total Revenue (simulate as if generating $30,000/month after 1 year)
+    - Pie charts placeholders (Buyers/Sellers ratio)
+    - Graph placeholders (Growth over 12 months)
+    - Buttons: Manage Users | Manage Disputes | Platform Analytics
+
+18. **Manage Users**
+    - Approve new sellers (mark as Verified)
+    - Suspend or delete users.
+
+19. **Manage Disputes**
+    - View all disputes, mark resolved or pending.
+
+20. **Platform Analytics**
+    - Simulated metrics (user growth, transaction volume, revenue).
+    - Placeholder charts for investors.
+
+---
+
+### ⚙️ System Simulation
+21. **Replit DB Structure**
+   - Tables: users, rfqs, bids, transactions, disputes
+   - Sample demo data:
+     - 3 buyers, 3 sellers, 2 completed deals, 1 dispute.
+     - Auto-increment IDs.
+     - Commission = random between 0.8%–2%.
+
+---
+
+### 🌍 Language Support
+22. **Bilingual Toggle**
+   - Simple toggle button at top (English/Bangla)
+   - Use dictionary file for static content (JSON).
+
+---
+
+### 💸 Monetization Simulation
+23. **Revenue Model (Simulated)**
+   - Commission: 0.8%–2% on each successful transaction (buyer side)
+   - Premium verification badge: ৳999/month after 3-month free trial
+   - Simulate 1,200 monthly users and 5% conversion.
+
+---
+
+### 🧠 AI Placeholder
+24. **Future AI Integration (Placeholder Only)**
+   - Fake “AI Verification” button for documents.
+   - Show pop-up: “Securely AI verified this seller as authentic.”
+   - AI chatbot icon (support center placeholder).
+
+---
+
+### 🎨 Design
+- Base colors: #003267 (Primary), #009596 (Accent), #f8f9fa (Background)
+- Buttons rounded, clean fintech style.
+- Simple navbar: Home | About | How It Works | Login | Language Toggle
+- Font suggestion: Inter or Poppins.
+
+---
+
+### 📊 Demo Simulation
+On dashboard load, simulate:
+- Total buyers: 1,500
+- Total sellers: 1,200
+- Total completed deals: 850
+- Platform revenue: $30,000/month (from commission & subscription)
+- Monthly growth: +12%
+
+Show this dynamically in dashboard cards.
+
+---
+
+### ✅ Deliverables
+- Full web app (HTML, CSS, JS, Python/Flask backend)
+- Replit DB integration
+- No payment gateway, but fully navigable & functional mock
+- All text content included (bilingual)
+- Ready-to-demo public Replit link
