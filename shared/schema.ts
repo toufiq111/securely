@@ -1,18 +1,81 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, timestamp, boolean } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  username: text("username").notNull().unique(),
+  email: text("email").notNull().unique(),
   password: text("password").notNull(),
+  name: text("name").notNull(),
+  company: text("company").notNull(),
+  role: text("role").notNull(),
+  isVerified: boolean("is_verified").notNull().default(false),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
-export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
+export const categories = pgTable("categories", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  namebn: text("namebn").notNull(),
+  icon: text("icon").notNull(),
+});
+
+export const rfqs = pgTable("rfqs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  buyerId: varchar("buyer_id").notNull().references(() => users.id),
+  categoryId: varchar("category_id").notNull().references(() => categories.id),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  quantity: text("quantity").notNull(),
+  budget: text("budget"),
+  deliveryDate: text("delivery_date").notNull(),
+  quotationDeadline: text("quotation_deadline").notNull(),
+  status: text("status").notNull().default('open'),
+  awardedSellerId: varchar("awarded_seller_id").references(() => users.id),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const quotations = pgTable("quotations", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  rfqId: varchar("rfq_id").notNull().references(() => rfqs.id),
+  sellerId: varchar("seller_id").notNull().references(() => users.id),
+  price: text("price").notNull(),
+  deliveryTime: text("delivery_time").notNull(),
+  note: text("note"),
+  status: text("status").notNull().default('pending'),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const insertUserSchema = createInsertSchema(users).omit({
+  id: true,
+  createdAt: true,
+}).extend({
+  isVerified: z.boolean().optional(),
+});
+
+export const insertCategorySchema = createInsertSchema(categories).omit({
+  id: true,
+});
+
+export const insertRfqSchema = createInsertSchema(rfqs).omit({
+  id: true,
+  createdAt: true,
+  status: true,
+  awardedSellerId: true,
+});
+
+export const insertQuotationSchema = createInsertSchema(quotations).omit({
+  id: true,
+  createdAt: true,
+  status: true,
 });
 
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
+export type Category = typeof categories.$inferSelect;
+export type InsertCategory = z.infer<typeof insertCategorySchema>;
+export type Rfq = typeof rfqs.$inferSelect;
+export type InsertRfq = z.infer<typeof insertRfqSchema>;
+export type Quotation = typeof quotations.$inferSelect;
+export type InsertQuotation = z.infer<typeof insertQuotationSchema>;

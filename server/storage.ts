@@ -1,38 +1,170 @@
-import { type User, type InsertUser } from "@shared/schema";
-import { randomUUID } from "crypto";
-
-// modify the interface with any CRUD methods
-// you might need
+import {
+  type User,
+  type InsertUser,
+  type Category,
+  type InsertCategory,
+  type Rfq,
+  type InsertRfq,
+  type Quotation,
+  type InsertQuotation,
+  users,
+  categories,
+  rfqs,
+  quotations,
+} from "@shared/schema";
+import { db } from "./db";
+import { eq, and, desc } from "drizzle-orm";
 
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
+  getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  getAllUsers(): Promise<User[]>;
+  updateUserVerification(id: string, isVerified: boolean): Promise<User | undefined>;
+
+  getAllCategories(): Promise<Category[]>;
+  getCategory(id: string): Promise<Category | undefined>;
+  createCategory(category: InsertCategory): Promise<Category>;
+
+  getAllRfqs(): Promise<Rfq[]>;
+  getRfq(id: string): Promise<Rfq | undefined>;
+  getRfqsByBuyer(buyerId: string): Promise<Rfq[]>;
+  getRfqsByCategory(categoryId: string): Promise<Rfq[]>;
+  createRfq(rfq: InsertRfq): Promise<Rfq>;
+  updateRfqStatus(id: string, status: string, awardedSellerId?: string): Promise<Rfq | undefined>;
+
+  getAllQuotations(): Promise<Quotation[]>;
+  getQuotation(id: string): Promise<Quotation | undefined>;
+  getQuotationsByRfq(rfqId: string): Promise<Quotation[]>;
+  getQuotationsBySeller(sellerId: string): Promise<Quotation[]>;
+  createQuotation(quotation: InsertQuotation): Promise<Quotation>;
+  updateQuotationStatus(id: string, status: string): Promise<Quotation | undefined>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-
-  constructor() {
-    this.users = new Map();
-  }
-
+export class DbStorage implements IStorage {
   async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+    const result = await db.select().from(users).where(eq(users.id, id));
+    return result[0];
   }
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const result = await db.select().from(users).where(eq(users.email, email));
+    return result[0];
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+    const result = await db.insert(users).values(insertUser).returning();
+    return result[0];
+  }
+
+  async getAllUsers(): Promise<User[]> {
+    return await db.select().from(users).orderBy(desc(users.createdAt));
+  }
+
+  async updateUserVerification(id: string, isVerified: boolean): Promise<User | undefined> {
+    const result = await db
+      .update(users)
+      .set({ isVerified })
+      .where(eq(users.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async getAllCategories(): Promise<Category[]> {
+    return await db.select().from(categories);
+  }
+
+  async getCategory(id: string): Promise<Category | undefined> {
+    const result = await db.select().from(categories).where(eq(categories.id, id));
+    return result[0];
+  }
+
+  async createCategory(insertCategory: InsertCategory): Promise<Category> {
+    const result = await db.insert(categories).values(insertCategory).returning();
+    return result[0];
+  }
+
+  async getAllRfqs(): Promise<Rfq[]> {
+    return await db.select().from(rfqs).orderBy(desc(rfqs.createdAt));
+  }
+
+  async getRfq(id: string): Promise<Rfq | undefined> {
+    const result = await db.select().from(rfqs).where(eq(rfqs.id, id));
+    return result[0];
+  }
+
+  async getRfqsByBuyer(buyerId: string): Promise<Rfq[]> {
+    return await db
+      .select()
+      .from(rfqs)
+      .where(eq(rfqs.buyerId, buyerId))
+      .orderBy(desc(rfqs.createdAt));
+  }
+
+  async getRfqsByCategory(categoryId: string): Promise<Rfq[]> {
+    return await db
+      .select()
+      .from(rfqs)
+      .where(and(eq(rfqs.categoryId, categoryId), eq(rfqs.status, 'open')))
+      .orderBy(desc(rfqs.createdAt));
+  }
+
+  async createRfq(insertRfq: InsertRfq): Promise<Rfq> {
+    const result = await db.insert(rfqs).values(insertRfq).returning();
+    return result[0];
+  }
+
+  async updateRfqStatus(
+    id: string,
+    status: string,
+    awardedSellerId?: string
+  ): Promise<Rfq | undefined> {
+    const result = await db
+      .update(rfqs)
+      .set({ status, awardedSellerId })
+      .where(eq(rfqs.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async getAllQuotations(): Promise<Quotation[]> {
+    return await db.select().from(quotations).orderBy(desc(quotations.createdAt));
+  }
+
+  async getQuotation(id: string): Promise<Quotation | undefined> {
+    const result = await db.select().from(quotations).where(eq(quotations.id, id));
+    return result[0];
+  }
+
+  async getQuotationsByRfq(rfqId: string): Promise<Quotation[]> {
+    return await db
+      .select()
+      .from(quotations)
+      .where(eq(quotations.rfqId, rfqId))
+      .orderBy(desc(quotations.createdAt));
+  }
+
+  async getQuotationsBySeller(sellerId: string): Promise<Quotation[]> {
+    return await db
+      .select()
+      .from(quotations)
+      .where(eq(quotations.sellerId, sellerId))
+      .orderBy(desc(quotations.createdAt));
+  }
+
+  async createQuotation(insertQuotation: InsertQuotation): Promise<Quotation> {
+    const result = await db.insert(quotations).values(insertQuotation).returning();
+    return result[0];
+  }
+
+  async updateQuotationStatus(id: string, status: string): Promise<Quotation | undefined> {
+    const result = await db
+      .update(quotations)
+      .set({ status })
+      .where(eq(quotations.id, id))
+      .returning();
+    return result[0];
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DbStorage();

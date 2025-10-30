@@ -1,13 +1,187 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { insertUserSchema, insertRfqSchema, insertQuotationSchema } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // put application routes here
-  // prefix all routes with /api
+  // Auth routes
+  app.post("/api/auth/register", async (req, res) => {
+    try {
+      const userData = insertUserSchema.parse(req.body);
+      const existingUser = await storage.getUserByEmail(userData.email);
 
-  // use storage to perform CRUD operations on the storage interface
-  // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
+      if (existingUser) {
+        return res.status(400).json({ message: "Email already exists" });
+      }
+
+      const user = await storage.createUser(userData);
+      res.json(user);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/auth/login", async (req, res) => {
+    try {
+      const { email, password } = req.body;
+      const user = await storage.getUserByEmail(email);
+
+      if (!user || user.password !== password) {
+        return res.status(401).json({ message: "Invalid credentials" });
+      }
+
+      res.json(user);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  // User routes
+  app.get("/api/users", async (req, res) => {
+    try {
+      const users = await storage.getAllUsers();
+      res.json(users);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/users/:id", async (req, res) => {
+    try {
+      const user = await storage.getUser(req.params.id);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      res.json(user);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.patch("/api/users/:id/verify", async (req, res) => {
+    try {
+      const { isVerified } = req.body;
+      const user = await storage.updateUserVerification(req.params.id, isVerified);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      res.json(user);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Category routes
+  app.get("/api/categories", async (req, res) => {
+    try {
+      const categories = await storage.getAllCategories();
+      res.json(categories);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // RFQ routes
+  app.get("/api/rfqs", async (req, res) => {
+    try {
+      const { buyerId, categoryId } = req.query;
+
+      if (buyerId) {
+        const rfqs = await storage.getRfqsByBuyer(buyerId as string);
+        return res.json(rfqs);
+      }
+
+      if (categoryId) {
+        const rfqs = await storage.getRfqsByCategory(categoryId as string);
+        return res.json(rfqs);
+      }
+
+      const rfqs = await storage.getAllRfqs();
+      res.json(rfqs);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/rfqs/:id", async (req, res) => {
+    try {
+      const rfq = await storage.getRfq(req.params.id);
+      if (!rfq) {
+        return res.status(404).json({ message: "RFQ not found" });
+      }
+      res.json(rfq);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/rfqs", async (req, res) => {
+    try {
+      const rfqData = insertRfqSchema.parse(req.body);
+      const rfq = await storage.createRfq(rfqData);
+      res.json(rfq);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.patch("/api/rfqs/:id/status", async (req, res) => {
+    try {
+      const { status, awardedSellerId } = req.body;
+      const rfq = await storage.updateRfqStatus(req.params.id, status, awardedSellerId);
+      if (!rfq) {
+        return res.status(404).json({ message: "RFQ not found" });
+      }
+      res.json(rfq);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Quotation routes
+  app.get("/api/quotations", async (req, res) => {
+    try {
+      const { rfqId, sellerId } = req.query;
+
+      if (rfqId) {
+        const quotations = await storage.getQuotationsByRfq(rfqId as string);
+        return res.json(quotations);
+      }
+
+      if (sellerId) {
+        const quotations = await storage.getQuotationsBySeller(sellerId as string);
+        return res.json(quotations);
+      }
+
+      const quotations = await storage.getAllQuotations();
+      res.json(quotations);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/quotations", async (req, res) => {
+    try {
+      const quotationData = insertQuotationSchema.parse(req.body);
+      const quotation = await storage.createQuotation(quotationData);
+      res.json(quotation);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.patch("/api/quotations/:id/status", async (req, res) => {
+    try {
+      const { status } = req.body;
+      const quotation = await storage.updateQuotationStatus(req.params.id, status);
+      if (!quotation) {
+        return res.status(404).json({ message: "Quotation not found" });
+      }
+      res.json(quotation);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
 
   const httpServer = createServer(app);
 
