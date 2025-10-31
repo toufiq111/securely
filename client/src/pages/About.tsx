@@ -33,7 +33,11 @@ export default function About() {
       <main className="flex-1">
         <section className="py-16 bg-gradient-to-r from-primary/10 to-chart-2/10">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h1 className="text-4xl md:text-5xl font-bold mb-4">{t.about.title}</h1>
+            <h1 className="text-4xl md:text-5xl font-bold mb-6">{t.about.title}</h1>
+            <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
+              Securely empowers Bangladeshi businesses with trust-first transactions. 
+              We connect verified buyers and sellers with confidence, speed, and transparency.
+            </p>
           </div>
         </section>
 

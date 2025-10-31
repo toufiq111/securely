@@ -1,0 +1,77 @@
+Prompt for Replit — “Securely Final Design Polish”
+
+Update the existing Securely app you’ve built with the following design and feature improvements.
+
+Brand Identity:
+
+Use this uploaded logo: Untitled design.png (it’s a transparent PNG).
+
+Place it in the top-left of the header (navbar).
+
+Use favicon version of it for browser tab icon.
+
+Color Palette:
+
+Primary: #003267 (deep navy)
+
+Secondary: #009596 (teal)
+
+Background: #F8FAFB (light grayish)
+
+Buttons: teal with white text
+
+Verified Seller Badge: teal shield icon beside name
+
+Design Polish:
+
+Redesign landing page hero section with full-width banner featuring the tagline:
+“Where Every Payment Feels Safe.”
+
+Center the logo prominently with subtle shadow.
+
+Use rounded fintech-style cards with smooth hover effects.
+
+Simplify navigation: Home | Marketplace | About | Contact | Login | বাংলা
+
+In the footer, include copyright:
+“© 2025 Securely Ltd. All rights reserved.”
+
+Dashboard Redesign:
+
+Buyer and Seller dashboards should use a clean card layout.
+
+Add teal progress bars for “Active RFQs” and “Awarded Deals.”
+
+Display “Verified Seller” badge beside names in quotes and results.
+
+Functional Adjustments:
+
+In “Post New RFQ,” make the form fields visually grouped and easy to read.
+
+In “View Quotations,” display each quote in a teal-bordered card showing Seller name, price, and delivery time.
+
+When Buyer clicks “Award Quotation,” show confirmation popup “Are you sure you want to award this seller?”
+
+Marketplace Enhancements:
+
+Show RFQs in a grid/list format by category:
+Construction | Trading | Media | Garments | Transport | Export-Import
+
+Add small teal tags with category names.
+
+Add search box for quick RFQ lookup.
+
+Bilingual Update:
+
+Keep English as default.
+
+Ensure all major UI labels have a Bengali equivalent.
+
+About Page Update:
+
+Add short mission statement:
+“Securely empowers Bangladeshi businesses with trust-first transactions.
+We connect verified buyers and sellers with confidence, speed, and transparency.”
+
+Final Output Goal:
+A visually refined, investor-ready MVP of Securely, fully branded with the uploaded logo, smooth bilingual interface, and clear category-based marketplace — ready for public demo and pitch.

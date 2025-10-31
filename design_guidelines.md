@@ -6,7 +6,8 @@
 ## Core Brand Colors
 - **Primary Navy**: #003267 (trust, authority, professionalism)
 - **Accent Teal**: #009596 (innovation, growth, action)
-- **Neutral Grays**: #F8F9FA (backgrounds), #E9ECEF (borders), #6C757D (secondary text)
+- **Background**: #F8FAFB (light grayish blue, fintech-inspired)
+- **Neutral Grays**: #E9ECEF (borders), #6C757D (secondary text)
 - **Semantic Colors**: Success (#28A745), Warning (#FFC107), Error (#DC3545)
 
 ## Typography System

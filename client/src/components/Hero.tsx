@@ -19,9 +19,15 @@ export default function Hero() {
       />
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 text-center">
+        <div className="mb-8">
+          <img src="/logo.png" alt="Securely" className="h-32 w-auto mx-auto mb-4 drop-shadow-2xl" />
+        </div>
         <h1 className="text-4xl md:text-6xl font-bold text-white mb-6 font-[Poppins]">
           {t.hero.headline}
         </h1>
+        <p className="text-2xl md:text-3xl text-white mb-8 max-w-3xl mx-auto font-[Poppins] font-semibold">
+          Where Every Payment Feels Safe
+        </p>
         <p className="text-lg md:text-xl text-white/90 mb-8 max-w-3xl mx-auto">
           {t.hero.subheadline}
         </p>

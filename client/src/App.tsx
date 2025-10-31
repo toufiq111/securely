@@ -17,11 +17,13 @@ import BuyerDashboard from "@/pages/BuyerDashboard";
 import SellerDashboard from "@/pages/SellerDashboard";
 import AdminDashboard from "@/pages/AdminDashboard";
 import Industries from "@/pages/Industries";
+import Marketplace from "@/pages/Marketplace";
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
+      <Route path="/marketplace" component={Marketplace} />
       <Route path="/about" component={About} />
       <Route path="/how-it-works" component={HowItWorksPage} />
       <Route path="/industries" component={Industries} />

@@ -13,9 +13,8 @@ export default function Navbar() {
 
   const navLinks = [
     { path: '/', label: t.nav.home },
+    { path: '/marketplace', label: 'Marketplace' },
     { path: '/about', label: t.nav.about },
-    { path: '/how-it-works', label: t.nav.howItWorks },
-    { path: '/industries', label: 'Industries' },
     { path: '/contact', label: t.nav.contact },
   ];
 
@@ -30,9 +29,7 @@ export default function Navbar() {
         <div className="flex items-center justify-between h-16">
           <Link href="/">
             <div className="flex items-center space-x-2 hover-elevate active-elevate-2 px-2 py-1 rounded-md cursor-pointer" data-testid="link-home">
-              <div className="text-2xl font-bold bg-gradient-to-r from-primary to-chart-1 bg-clip-text text-transparent">
-                Securely
-              </div>
+              <img src="/logo.png" alt="Securely" className="h-10 w-auto" />
             </div>
           </Link>
 

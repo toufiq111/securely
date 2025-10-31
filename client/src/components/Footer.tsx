@@ -82,7 +82,7 @@ export default function Footer() {
         </div>
 
         <div className="mt-8 pt-8 border-t text-center text-sm text-muted-foreground">
-          {t.footer.copyright}
+          © 2025 Securely Ltd. All rights reserved.
         </div>
       </div>
     </footer>
