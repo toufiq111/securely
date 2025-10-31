@@ -1,5 +1,5 @@
 import { storage } from "./storage";
-import type { InsertUser, InsertCategory, InsertRfq, InsertQuotation } from "@shared/schema";
+import type { InsertUser, InsertCategory, InsertRfq, InsertQuotation, InsertSupplier } from "@shared/schema";
 import bcrypt from "bcrypt";
 
 const SALT_ROUNDS = 10;
@@ -120,7 +120,58 @@ async function seed() {
   const admin = await storage.createUser(adminData);
   console.log(`✅ Created ${buyers.length} buyers, ${sellers.length} sellers, 1 admin`);
 
-  // Create 18 RFQs (3 per category)
+  // Create 6 verified suppliers for marketplace directory
+  const supplierData: InsertSupplier[] = [
+    {
+      companyName: "Dhaka Cement Traders",
+      categoryId: categories[0].id,
+      location: "Dhaka",
+      isVerified: true,
+      products: "Cement, rod, tiles, construction materials",
+    },
+    {
+      companyName: "Bangla Freight & Logistics",
+      categoryId: categories[4].id,
+      location: "Chattogram",
+      isVerified: true,
+      products: "Dhaka-CTG route, warehouse handling, freight forwarding",
+    },
+    {
+      companyName: "Ocean Trade BD",
+      categoryId: categories[5].id,
+      location: "Dhaka EPZ",
+      isVerified: true,
+      products: "Clinker, wheat, chemicals (LC available)",
+    },
+    {
+      companyName: "Tex & Stitch Suppliers",
+      categoryId: categories[1].id,
+      location: "Narayanganj",
+      isVerified: false,
+      products: "Fabrics, trims, labels, garment accessories",
+    },
+    {
+      companyName: "City Media Hub",
+      categoryId: categories[2].id,
+      location: "Dhaka",
+      isVerified: true,
+      products: "TVC production, digital campaigns, post-production",
+    },
+    {
+      companyName: "Greenline Distribution",
+      categoryId: categories[3].id,
+      location: "Gazipur",
+      isVerified: true,
+      products: "FMCG, household items, corporate supply chain",
+    },
+  ];
+
+  const suppliersCreated = await Promise.all(
+    supplierData.map((s) => storage.createSupplier(s))
+  );
+  console.log(`✅ Created ${suppliersCreated.length} suppliers`);
+
+  // Create 30 RFQs (5 per category for a bustling marketplace)
   const rfqData: InsertRfq[] = [
     // Construction & Real Estate (3)
     {
@@ -307,6 +358,156 @@ async function seed() {
       budget: "USD 8,500",
       deliveryDate: "2025-11-26",
       quotationDeadline: "2025-11-16",
+    },
+    // Additional Construction & Real Estate (2 more)
+    {
+      buyerId: buyers[0].id,
+      categoryId: categories[0].id,
+      title: "Interior fit-out for Gulshan office (material + labour)",
+      description: "Complete interior fit-out work including false ceiling, flooring, electrical, painting for 2,500 sq ft office space in Gulshan.",
+      quantity: "2,500 sq ft",
+      budget: "BDT 3,80,000",
+      deliveryDate: "2025-11-18",
+      quotationDeadline: "2025-11-10",
+      deliveryLocation: "Gulshan, Dhaka",
+      paymentTerms: "30 days",
+    },
+    {
+      buyerId: buyers[0].id,
+      categoryId: categories[0].id,
+      title: "Scaffolding rental for 30 days",
+      description: "Need scaffolding rental for ongoing construction project. Height requirement: 40 feet. Setup and dismantling included.",
+      quantity: "Full building coverage",
+      budget: "BDT 75,000",
+      deliveryDate: "2025-11-14",
+      quotationDeadline: "2025-11-05",
+      deliveryLocation: "Mirpur, Dhaka",
+      paymentTerms: "On delivery",
+    },
+    // Additional Trading & Distribution (2 more)
+    {
+      buyerId: buyers[1].id,
+      categoryId: categories[3].id,
+      title: "Monthly supply of A4 paper (10,000 reams)",
+      description: "Bulk A4 paper procurement for monthly supply. Brand: PaperOne or equivalent. Framework agreement for 12 months.",
+      quantity: "10,000 reams/month",
+      budget: "BDT 2,60,000",
+      deliveryDate: "2025-11-20",
+      quotationDeadline: "2025-11-12",
+      deliveryLocation: "Gazipur",
+      paymentTerms: "7 days",
+    },
+    {
+      buyerId: buyers[0].id,
+      categoryId: categories[3].id,
+      title: "Corporate cleaning products (framework agreement)",
+      description: "Monthly supply of cleaning products for corporate offices: detergents, mops, sanitizers, tissues. Certified products preferred.",
+      quantity: "As per list",
+      budget: "BDT 90,000",
+      deliveryDate: "2025-11-09",
+      quotationDeadline: "2025-11-04",
+      deliveryLocation: "Banani, Dhaka",
+      paymentTerms: "On delivery",
+    },
+    // Additional Media & Advertising (2 more)
+    {
+      buyerId: buyers[0].id,
+      categoryId: categories[2].id,
+      title: "Corporate profile video (3-4 mins)",
+      description: "Professional corporate profile video including script, shoot, editing. HD quality with voiceover (Bengali & English).",
+      quantity: "1 video (3-4 minutes)",
+      budget: "BDT 1,40,000",
+      deliveryDate: "2025-11-15",
+      quotationDeadline: "2025-11-08",
+      deliveryLocation: "Dhaka",
+      paymentTerms: "30 days",
+    },
+    {
+      buyerId: buyers[1].id,
+      categoryId: categories[2].id,
+      title: "Product photoshoot for 25 SKUs",
+      description: "Professional product photography for e-commerce. White background, multiple angles, high resolution images for 25 products.",
+      quantity: "25 products",
+      budget: "BDT 65,000",
+      deliveryDate: "2025-11-11",
+      quotationDeadline: "2025-11-06",
+      deliveryLocation: "Studio (seller location)",
+      paymentTerms: "On delivery",
+    },
+    // Additional Garments & Textiles (2 more)
+    {
+      buyerId: buyers[1].id,
+      categoryId: categories[1].id,
+      title: "Sewing thread (Coats equivalent) 2,500 cones",
+      description: "High-quality sewing thread for garment manufacturing. Colors: white, black, navy. Coats or equivalent brand.",
+      quantity: "2,500 cones",
+      budget: "BDT 1,05,000",
+      deliveryDate: "2025-11-08",
+      quotationDeadline: "2025-11-03",
+      deliveryLocation: "Narayanganj",
+      paymentTerms: "7 days",
+    },
+    {
+      buyerId: buyers[1].id,
+      categoryId: categories[1].id,
+      title: "Poly + carton for export order",
+      description: "Polybags (40x30cm) and export cartons for woven shirt order. Food-safe poly required for European buyer.",
+      quantity: "15,000 polybags + 300 cartons",
+      budget: "BDT 50,000",
+      deliveryDate: "2025-11-10",
+      quotationDeadline: "2025-11-05",
+      deliveryLocation: "Ashulia",
+      paymentTerms: "On delivery",
+    },
+    // Additional Transport & Logistics (2 more)
+    {
+      buyerId: buyers[0].id,
+      categoryId: categories[4].id,
+      title: "3 ton delivery truck (inside Dhaka) - monthly contract",
+      description: "Need dedicated 3-ton covered truck for daily deliveries within Dhaka city. Driver and fuel included. GPS tracking required.",
+      quantity: "Monthly contract",
+      budget: "BDT 85,000",
+      deliveryDate: "2025-11-12",
+      quotationDeadline: "2025-11-07",
+      deliveryLocation: "Dhaka",
+      paymentTerms: "7 days",
+    },
+    {
+      buyerId: buyers[1].id,
+      categoryId: categories[4].id,
+      title: "CTG port to warehouse delivery - garment cartons",
+      description: "Transport 40ft container load from Chattogram port to Ashulia warehouse. Time-sensitive garment export cargo.",
+      quantity: "1 container (40ft)",
+      budget: "BDT 1,10,000",
+      deliveryDate: "2025-11-16",
+      quotationDeadline: "2025-11-09",
+      deliveryLocation: "Chattogram to Ashulia",
+      paymentTerms: "On delivery",
+    },
+    // Additional Export / Import (2 more)
+    {
+      buyerId: buyers[1].id,
+      categoryId: categories[5].id,
+      title: "Import of Brazilian sugar - 1 container - need trusted supplier",
+      description: "Looking for reliable Brazilian sugar import. ICUMSA 45 grade. First trial order, regular orders if quality good. LC available.",
+      quantity: "1 container (20MT approx)",
+      budget: "USD 14,000",
+      deliveryDate: "2025-11-25",
+      quotationDeadline: "2025-11-17",
+      deliveryLocation: "Chattogram Port",
+      paymentTerms: "LC at sight",
+    },
+    {
+      buyerId: buyers[1].id,
+      categoryId: categories[5].id,
+      title: "Clinker - test shipment - must be verified seller",
+      description: "Test shipment of clinker for cement plant. Verified international supplier only. Payment via LC. Quality certificate required.",
+      quantity: "500 MT",
+      budget: "USD 30,000",
+      deliveryDate: "2025-11-30",
+      quotationDeadline: "2025-11-20",
+      deliveryLocation: "Chattogram Port",
+      paymentTerms: "LC at sight",
     },
   ];
 

@@ -31,6 +31,9 @@ export const rfqs = pgTable("rfqs", {
   budget: text("budget"),
   deliveryDate: text("delivery_date").notNull(),
   quotationDeadline: text("quotation_deadline").notNull(),
+  deliveryLocation: text("delivery_location"),
+  paymentTerms: text("payment_terms"),
+  imageUrl: text("image_url"),
   status: text("status").notNull().default('open'),
   awardedSellerId: varchar("awarded_seller_id").references(() => users.id),
   createdAt: timestamp("created_at").notNull().defaultNow(),
@@ -44,6 +47,16 @@ export const quotations = pgTable("quotations", {
   deliveryTime: text("delivery_time").notNull(),
   note: text("note"),
   status: text("status").notNull().default('pending'),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const suppliers = pgTable("suppliers", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  companyName: text("company_name").notNull(),
+  categoryId: varchar("category_id").notNull().references(() => categories.id),
+  location: text("location").notNull(),
+  isVerified: boolean("is_verified").notNull().default(false),
+  products: text("products").notNull(),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
@@ -71,6 +84,11 @@ export const insertQuotationSchema = createInsertSchema(quotations).omit({
   status: true,
 });
 
+export const insertSupplierSchema = createInsertSchema(suppliers).omit({
+  id: true,
+  createdAt: true,
+});
+
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type Category = typeof categories.$inferSelect;
@@ -79,3 +97,5 @@ export type Rfq = typeof rfqs.$inferSelect;
 export type InsertRfq = z.infer<typeof insertRfqSchema>;
 export type Quotation = typeof quotations.$inferSelect;
 export type InsertQuotation = z.infer<typeof insertQuotationSchema>;
+export type Supplier = typeof suppliers.$inferSelect;
+export type InsertSupplier = z.infer<typeof insertSupplierSchema>;

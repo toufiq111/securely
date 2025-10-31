@@ -1,0 +1,173 @@
+FINAL ENHANCEMENT PROMPT FOR REPLIT
+
+Improve the existing Securely app to look like a professional, “live” B2B platform ready to show to investors. Keep the current design, colors, and logo, but make the marketplace, seller data, and dashboards richer.
+
+1. Seller Directory inside Marketplace
+
+Add a new tab / section in /marketplace called “Verified Suppliers”.
+Each supplier should show:
+
+Company name
+
+Category
+
+Location
+
+Verified badge (if verified)
+
+Typical products/services
+
+“View RFQs from this buyer/seller” button
+
+Preload with these example suppliers:
+
+Dhaka Cement Traders — Category: Construction & Real Estate — Location: Dhaka — Verified ✅ — Supplies: cement, rod, tiles.
+
+Bangla Freight & Logistics — Category: Transport & Logistics — Location: Chattogram — Verified ✅ — Services: Dhaka–CTG route, warehouse handling.
+
+Ocean Trade BD — Category: Export / Import — Location: Dhaka EPZ — Verified ✅ — Products: clinker, wheat, chemicals (LC possible).
+
+Tex & Stitch Suppliers — Category: Garments & Textiles — Location: Narayanganj — Not verified — Products: fabrics, trims, labels.
+
+City Media Hub — Category: Media & Advertising — Location: Dhaka — Verified ✅ — Services: TVC, digital campaign, post-production.
+
+Greenline Distribution — Category: Trading & Distribution — Location: Gazipur — Verified ✅ — Products: FMCG, household, corporate supply.
+
+Show these in a card/grid layout with teal accents. Allow filter by category and search by name.
+
+2. Make RFQ Cards Richer
+
+In “Post New RFQ”, add optional fields:
+
+Upload product image / sample brief (optional)
+
+Delivery location (city / zone)
+
+Payment terms (On delivery / 7 days / 30 days)
+
+On the marketplace RFQ listing, show a small file / image icon only if the buyer uploaded something. If no upload, just show normal RFQ — don’t make it mandatory.
+
+Add a small label on RFQs:
+
+“New” (posted in last 24 hours)
+
+“Closing soon” (deadline in next 48 hours)
+
+3. Seed More RFQs per Category
+
+Right now seller dashboard shows some RFQs, but make it look bustling.
+Add more RFQs like this:
+
+Construction & Real Estate
+
+“Interior fit-out for Gulshan office (material + labour)” — Budget BDT 3,80,000 — Deadline 2025-11-18 — Posted by: Dhaka Construction Ltd
+
+“Scaffolding rental for 30 days” — Budget BDT 75,000 — Deadline 2025-11-14 — Posted by: Metro Builders
+
+Trading & Distribution
+
+“Monthly supply of A4 paper (10,000 reams)” — Budget BDT 2,60,000 — Deadline 2025-11-20 — Posted by: Greenline Distribution
+
+“Corporate cleaning products (framework agreement)” — Budget BDT 90,000 — Deadline 2025-11-09 — Posted by: City Holdings
+
+Media & Advertising
+
+“Corporate profile video (3–4 mins)” — Budget BDT 1,40,000 — Deadline 2025-11-15 — Posted by: City Media Hub
+
+“Product photoshoot for 25 SKUs” — Budget BDT 65,000 — Deadline 2025-11-11 — Posted by: Outlet Mart BD
+
+Garments & Textiles
+
+“Sewing thread (Coats equivalent) 2,500 cones” — Budget BDT 1,05,000 — Deadline 2025-11-08 — Posted by: Tex & Stitch Suppliers
+
+“Poly + carton for export order” — Budget BDT 50,000 — Deadline 2025-11-10
+
+Transport & Logistics
+
+“3 ton delivery truck (inside Dhaka) — monthly contract” — Budget BDT 85,000 — Deadline 2025-11-12
+
+“CTG port → warehouse delivery — garment cartons” — Budget BDT 1,10,000 — Deadline 2025-11-16 — Posted by: Bangla Freight & Logistics
+
+Export / Import
+
+“Import of Brazilian sugar — 1 container — need trusted supplier” — Budget USD 14,000 — Deadline 2025-11-25
+
+“Clinker — test shipment — must be verified seller” — Budget USD 30,000 — Deadline 2025-11-30
+
+Make sure these RFQs actually DISPLAY on /marketplace, not only in database.
+
+4. Improve Buyer & Seller Dashboards
+
+Buyer dashboard: don’t show “0 0 0”. Pre-fill stats:
+
+Total RFQs: 3
+
+Awarded Deals: 1
+
+Active RFQs: 2
+
+Show a table “Recent Quotations” with 3 sample quotes from: Dhaka Cement Traders, Bangla Freight & Logistics, Tex & Stitch Suppliers.
+
+Seller dashboard:
+
+Show “Available RFQs (Open for Bidding)” grouped by the seller’s category.
+
+Show a “Profile completeness: 80% — upload trade license to complete” banner.
+
+If seller is verified, show a teal chip: “Verified Seller”.
+
+5. Add “Trust & Safety” and “Fees” Sections (for investors)
+
+On the “Why Securely” page, add two new sections:
+
+Trust & Safety
+
+KYC for all businesses
+
+Verified Seller badge
+
+Dispute & mediation workflow
+
+Evidence upload
+
+What We Charge
+
+0.8%–2% commission on completed secured transactions
+
+First 3 transactions FREE for both buyer and seller
+
+Optional seller visibility plan (BDT 2,000/month)
+
+Future: bank/MFS escrow integration
+
+6. Hero Logo (final)
+
+Keep the big Securely logo visible ON the hero (white/semi-white background) just above the headline.
+
+Navbar logo stays small.
+
+7. Bilingual Fix
+
+Translate the new marketplace labels and seller directory labels into Bangla:
+
+“Verified Suppliers” → “যাচাইকৃত সরবরাহকারী”
+
+“Post Requirement” → “চাহিদা পোস্ট করুন”
+
+“Submit Quotation” → “কোটেশন জমা দিন”
+
+“Closing soon” → “দ্রুত বন্ধ হচ্ছে”
+
+8. Final Goal
+
+The goal is to make the app look busy, real, and professional — so that when an investor opens /marketplace or logs in as a buyer or seller, they immediately see:
+
+real companies
+
+multiple RFQs in each category
+
+working quote flow
+
+trust & fees explained
+
+your brand/logo visible

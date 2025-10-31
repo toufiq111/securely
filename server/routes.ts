@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertUserSchema, insertRfqSchema, insertQuotationSchema } from "@shared/schema";
+import { insertUserSchema, insertRfqSchema, insertQuotationSchema, insertSupplierSchema } from "@shared/schema";
 import bcrypt from "bcrypt";
 
 const SALT_ROUNDS = 10;
@@ -224,6 +224,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(quotation);
     } catch (error: any) {
       res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Supplier routes
+  app.get("/api/suppliers", async (req, res) => {
+    try {
+      const { categoryId } = req.query;
+
+      if (categoryId) {
+        const suppliers = await storage.getSuppliersByCategory(categoryId as string);
+        return res.json(suppliers);
+      }
+
+      const suppliers = await storage.getAllSuppliers();
+      res.json(suppliers);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/suppliers/:id", async (req, res) => {
+    try {
+      const supplier = await storage.getSupplier(req.params.id);
+      if (!supplier) {
+        return res.status(404).json({ message: "Supplier not found" });
+      }
+      res.json(supplier);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/suppliers", async (req, res) => {
+    try {
+      const supplierData = insertSupplierSchema.parse(req.body);
+      const supplier = await storage.createSupplier(supplierData);
+      res.json(supplier);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
     }
   });
 

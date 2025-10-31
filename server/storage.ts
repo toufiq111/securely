@@ -7,10 +7,13 @@ import {
   type InsertRfq,
   type Quotation,
   type InsertQuotation,
+  type Supplier,
+  type InsertSupplier,
   users,
   categories,
   rfqs,
   quotations,
+  suppliers,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, desc } from "drizzle-orm";
@@ -39,6 +42,11 @@ export interface IStorage {
   getQuotationsBySeller(sellerId: string): Promise<Quotation[]>;
   createQuotation(quotation: InsertQuotation): Promise<Quotation>;
   updateQuotationStatus(id: string, status: string): Promise<Quotation | undefined>;
+
+  getAllSuppliers(): Promise<Supplier[]>;
+  getSupplier(id: string): Promise<Supplier | undefined>;
+  getSuppliersByCategory(categoryId: string): Promise<Supplier[]>;
+  createSupplier(supplier: InsertSupplier): Promise<Supplier>;
   clearAllData(): Promise<void>;
 }
 
@@ -167,10 +175,33 @@ export class DbStorage implements IStorage {
     return result[0];
   }
 
+  async getAllSuppliers(): Promise<Supplier[]> {
+    return await db.select().from(suppliers).orderBy(desc(suppliers.createdAt));
+  }
+
+  async getSupplier(id: string): Promise<Supplier | undefined> {
+    const result = await db.select().from(suppliers).where(eq(suppliers.id, id));
+    return result[0];
+  }
+
+  async getSuppliersByCategory(categoryId: string): Promise<Supplier[]> {
+    return await db
+      .select()
+      .from(suppliers)
+      .where(eq(suppliers.categoryId, categoryId))
+      .orderBy(desc(suppliers.createdAt));
+  }
+
+  async createSupplier(insertSupplier: InsertSupplier): Promise<Supplier> {
+    const result = await db.insert(suppliers).values(insertSupplier).returning();
+    return result[0];
+  }
+
   async clearAllData(): Promise<void> {
     // Delete in order to respect foreign key constraints
     await db.delete(quotations);
     await db.delete(rfqs);
+    await db.delete(suppliers);
     await db.delete(users);
     await db.delete(categories);
   }
