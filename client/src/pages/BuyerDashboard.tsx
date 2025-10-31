@@ -20,7 +20,19 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { FileText, Package, CheckCircle2, Eye } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { Badge } from '@/components/ui/badge';
+import { Progress } from '@/components/ui/progress';
+import { FileText, Package, CheckCircle2, Eye, Shield } from 'lucide-react';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { apiRequest, queryClient } from '@/lib/queryClient';
@@ -32,6 +44,7 @@ export default function BuyerDashboard() {
   const { toast } = useToast();
   const [showNewRFQ, setShowNewRFQ] = useState(false);
   const [selectedRfq, setSelectedRfq] = useState<string | null>(null);
+  const [awardingQuote, setAwardingQuote] = useState<{ rfqId: string; quotationId: string; sellerId: string; sellerName?: string } | null>(null);
 
   const { data: categories } = useQuery<Category[]>({
     queryKey: ['/api/categories'],
@@ -184,10 +197,13 @@ export default function BuyerDashboard() {
             {stats.map((stat, index) => (
               <Card key={index} className="p-6" data-testid={`stat-${index}`}>
                 <div className="flex items-center justify-between mb-2">
-                  <stat.icon className="h-8 w-8 text-primary" />
+                  <stat.icon className="h-8 w-8 text-chart-1" />
                   <span className="text-3xl font-bold">{stat.value}</span>
                 </div>
-                <p className="text-sm text-muted-foreground">{stat.label}</p>
+                <p className="text-sm text-muted-foreground font-medium">{stat.label}</p>
+                {index === 2 && rfqs && rfqs.length > 0 && (
+                  <Progress value={(stat.value / rfqs.length) * 100} className="mt-3 h-2 bg-muted" data-testid="progress-active-rfqs" />
+                )}
               </Card>
             ))}
           </div>
@@ -236,32 +252,34 @@ export default function BuyerDashboard() {
                 {quotations.map((quote) => {
                   const seller = getSeller(quote.sellerId);
                   return (
-                    <Card key={quote.id} className="p-4" data-testid={`quotation-${quote.id}`}>
+                    <Card key={quote.id} className="p-4 border-2 border-chart-1/30 hover-elevate" data-testid={`quotation-${quote.id}`}>
                       <div className="flex items-start justify-between">
                         <div className="flex-1">
                           <div className="flex items-center gap-2">
                             <h3 className="font-semibold">{seller?.company}</h3>
                             {seller?.isVerified && (
-                              <CheckCircle2 className="h-4 w-4 text-blue-500" />
+                              <Badge variant="secondary" className="gap-1 bg-chart-1/10 text-chart-1 border-chart-1/30">
+                                <Shield className="h-3 w-3" />
+                                Verified
+                              </Badge>
                             )}
                           </div>
                           <p className="text-sm text-muted-foreground mt-1">{quote.note}</p>
                           <div className="flex items-center gap-4 mt-2 text-sm">
-                            <span className="font-semibold text-primary">Price: {quote.price}</span>
+                            <span className="font-semibold text-chart-1">Price: {quote.price}</span>
                             <span>Delivery: {quote.deliveryTime}</span>
-                            <span className={`px-2 py-1 rounded text-xs ${
-                              quote.status === 'accepted' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
-                            }`}>
+                            <Badge variant={quote.status === 'accepted' ? 'default' : 'secondary'}>
                               {quote.status.toUpperCase()}
-                            </span>
+                            </Badge>
                           </div>
                         </div>
                         {quote.status === 'pending' && (
                           <Button
-                            onClick={() => awardQuotationMutation.mutate({
+                            onClick={() => setAwardingQuote({
                               rfqId: selectedRfq,
                               quotationId: quote.id,
                               sellerId: quote.sellerId,
+                              sellerName: seller?.company,
                             })}
                             disabled={awardQuotationMutation.isPending}
                             data-testid={`button-award-${quote.id}`}
@@ -276,6 +294,32 @@ export default function BuyerDashboard() {
               </div>
             </Card>
           )}
+
+          <AlertDialog open={!!awardingQuote} onOpenChange={(open) => !open && setAwardingQuote(null)}>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Award Quotation</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Are you sure you want to award this seller <strong>{awardingQuote?.sellerName}</strong>? 
+                  This action will mark the RFQ as awarded and notify the seller.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel data-testid="button-cancel-award">Cancel</AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={() => {
+                    if (awardingQuote) {
+                      awardQuotationMutation.mutate(awardingQuote);
+                      setAwardingQuote(null);
+                    }
+                  }}
+                  data-testid="button-confirm-award"
+                >
+                  Confirm Award
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </div>
       </main>
       <Footer />

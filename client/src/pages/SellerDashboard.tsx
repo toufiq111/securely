@@ -7,7 +7,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { FileText, Package, Star, BadgeCheck, Send } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Progress } from '@/components/ui/progress';
+import { FileText, Package, Star, Shield, Send } from 'lucide-react';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { apiRequest, queryClient } from '@/lib/queryClient';
@@ -88,12 +90,15 @@ export default function SellerDashboard() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="flex items-center justify-between mb-8">
             <div>
-              <h1 className="text-3xl font-bold flex items-center gap-2">
-                Seller Dashboard
+              <div className="flex items-center gap-3 mb-1">
+                <h1 className="text-3xl font-bold">Seller Dashboard</h1>
                 {user?.isVerified && (
-                  <BadgeCheck className="h-6 w-6 text-blue-500" data-testid="verified-badge" />
+                  <Badge variant="secondary" className="gap-1 bg-chart-1/10 text-chart-1 border-chart-1/30" data-testid="verified-badge">
+                    <Shield className="h-4 w-4" />
+                    Verified Seller
+                  </Badge>
                 )}
-              </h1>
+              </div>
               <p className="text-muted-foreground">Welcome back, {user?.company}</p>
             </div>
           </div>
@@ -102,10 +107,13 @@ export default function SellerDashboard() {
             {stats.map((stat, index) => (
               <Card key={index} className="p-6" data-testid={`stat-${index}`}>
                 <div className="flex items-center justify-between mb-2">
-                  <stat.icon className="h-8 w-8 text-primary" />
+                  <stat.icon className="h-8 w-8 text-chart-1" />
                   <span className="text-3xl font-bold">{stat.value}</span>
                 </div>
-                <p className="text-sm text-muted-foreground">{stat.label}</p>
+                <p className="text-sm text-muted-foreground font-medium">{stat.label}</p>
+                {index === 1 && myQuotations && myQuotations.length > 0 && (
+                  <Progress value={(acceptedQuotations.length / myQuotations.length) * 100} className="mt-3 h-2 bg-muted" data-testid="progress-accepted-deals" />
+                )}
               </Card>
             ))}
           </div>
