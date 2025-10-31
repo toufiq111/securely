@@ -12,15 +12,19 @@ import { Progress } from '@/components/ui/progress';
 import { FileText, Package, Star, Shield, Send, AlertCircle } from 'lucide-react';
 import { Link } from 'wouter';
 import { useQuery, useMutation } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { apiRequest, queryClient } from '@/lib/queryClient';
 import { useToast } from '@/hooks/use-toast';
 import type { Rfq, Category, Quotation, User } from '@shared/schema';
 
 export default function SellerDashboard() {
-  const { user } = useAuth();
+  const { user, refreshUser } = useAuth();
   const { toast } = useToast();
   const [selectedRfq, setSelectedRfq] = useState<string | null>(null);
+
+  useEffect(() => {
+    refreshUser();
+  }, []);
 
   const { data: categories } = useQuery<Category[]>({
     queryKey: ['/api/categories'],

@@ -8,6 +8,7 @@ interface AuthContextType {
   user: SafeUser | null;
   login: (user: SafeUser) => void;
   logout: () => void;
+  refreshUser: () => Promise<void>;
   isAuthenticated: boolean;
 }
 
@@ -36,8 +37,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.removeItem('securely_user');
   };
 
+  const refreshUser = async () => {
+    if (!user?.id) return;
+    
+    try {
+      const response = await fetch(`/api/users/${user.id}`);
+      if (response.ok) {
+        const updatedUser = await response.json();
+        const { password, ...safeUser } = updatedUser as any;
+        setUser(safeUser);
+        localStorage.setItem('securely_user', JSON.stringify(safeUser));
+      }
+    } catch (error) {
+      console.error('Failed to refresh user data:', error);
+    }
+  };
+
   return (
-    <AuthContext.Provider value={{ user, login, logout, isAuthenticated: !!user }}>
+    <AuthContext.Provider value={{ user, login, logout, refreshUser, isAuthenticated: !!user }}>
       {children}
     </AuthContext.Provider>
   );

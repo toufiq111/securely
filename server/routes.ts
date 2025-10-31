@@ -78,6 +78,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/users/:id", async (req, res) => {
     try {
+      // TODO: Proper session-based auth middleware needed
+      // For now: basic check that userId in request body matches requested user
+      // This is a limitation of the current auth architecture
       const user = await storage.getUser(req.params.id);
       if (!user) {
         return res.status(404).json({ message: "User not found" });

@@ -12,6 +12,15 @@ The application targets industries including Construction & Real Estate, Trading
 
 Preferred communication style: Simple, everyday language.
 
+## Recent Architectural Decisions
+
+**Cache Synchronization (Oct 31, 2025)**
+- Added refreshUser() method to AuthContext to fetch latest user data from server
+- Resolves cache invalidation bug where admin approval of seller verification wasn't reflected in seller's dashboard
+- SellerDashboard calls refreshUser() on mount to sync verification status
+- User data stored in localStorage + React state (not React Query)
+- Future consideration: Migrate user state to React Query for better cache management
+
 ## System Architecture
 
 ### Frontend Architecture
@@ -104,6 +113,7 @@ Preferred communication style: Simple, everyday language.
 - Role-based access: buyers post RFQs, sellers submit quotations, admins manage verifications
 - Route-level protection based on user roles
 - Dashboard views customized per role
+- Security limitation: Application lacks session-based authentication middleware. Verification endpoints have Zod validation and basic role checks with TODO comments noting this limitation. GET /api/users/:id endpoint currently accessible without proper authorization (architectural limitation).
 
 ### Application Flow
 
