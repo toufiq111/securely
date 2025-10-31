@@ -2,6 +2,9 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertUserSchema, insertRfqSchema, insertQuotationSchema } from "@shared/schema";
+import bcrypt from "bcrypt";
+
+const SALT_ROUNDS = 10;
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth routes
@@ -14,12 +17,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Email already exists" });
       }
 
+      // Hash password before storing
+      const hashedPassword = await bcrypt.hash(password, SALT_ROUNDS);
+
       // Server-assigned roles only (prevent privilege escalation)
       const safeRole = (role === 'buyer' || role === 'seller') ? role : 'buyer';
       
       const user = await storage.createUser({
         email,
-        password,
+        password: hashedPassword,
         name,
         company,
         role: safeRole,
@@ -39,7 +45,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { email, password } = req.body;
       const user = await storage.getUserByEmail(email);
 
-      if (!user || user.password !== password) {
+      if (!user) {
+        return res.status(401).json({ message: "Invalid credentials" });
+      }
+
+      // Compare hashed password
+      const isValidPassword = await bcrypt.compare(password, user.password);
+      if (!isValidPassword) {
         return res.status(401).json({ message: "Invalid credentials" });
       }
 

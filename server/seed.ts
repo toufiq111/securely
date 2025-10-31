@@ -1,8 +1,15 @@
 import { storage } from "./storage";
 import type { InsertUser, InsertCategory, InsertRfq, InsertQuotation } from "@shared/schema";
+import bcrypt from "bcrypt";
+
+const SALT_ROUNDS = 10;
 
 async function seed() {
   console.log("🌱 Starting database seed...");
+  
+  // Hash passwords for demo accounts
+  const hashedBuyerPass = await bcrypt.hash("pass123", SALT_ROUNDS);
+  const hashedAdminPass = await bcrypt.hash("admin123", SALT_ROUNDS);
 
   // Create categories
   const categoryData: InsertCategory[] = [
@@ -47,7 +54,7 @@ async function seed() {
   const buyerData: InsertUser[] = [
     {
       email: "buyer@securely.com",
-      password: "pass123",
+      password: hashedBuyerPass,
       name: "Rahman Industries",
       company: "Rahman Textiles Ltd",
       role: "buyer",
@@ -55,7 +62,7 @@ async function seed() {
     },
     {
       email: "buyer2@securely.com",
-      password: "pass123",
+      password: hashedBuyerPass,
       name: "Nazia Ahmed",
       company: "Dhaka Construction Co",
       role: "buyer",
@@ -66,7 +73,7 @@ async function seed() {
   const sellerData: InsertUser[] = [
     {
       email: "seller@securely.com",
-      password: "pass123",
+      password: hashedBuyerPass,
       name: "Kamal Hossain",
       company: "Bengal Electronics",
       role: "seller",
@@ -74,7 +81,7 @@ async function seed() {
     },
     {
       email: "seller2@securely.com",
-      password: "pass123",
+      password: hashedBuyerPass,
       name: "Fatima Supplies",
       company: "Fatima Trading House",
       role: "seller",
@@ -82,7 +89,7 @@ async function seed() {
     },
     {
       email: "seller3@securely.com",
-      password: "pass123",
+      password: hashedBuyerPass,
       name: "Dhaka Materials",
       company: "Dhaka Building Materials",
       role: "seller",
@@ -92,7 +99,7 @@ async function seed() {
 
   const adminData: InsertUser = {
     email: "admin@securely.com",
-    password: "admin123",
+    password: hashedAdminPass,
     name: "Admin User",
     company: "Securely Platform",
     role: "admin",
