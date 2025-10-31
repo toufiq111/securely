@@ -34,23 +34,19 @@ export default function Hero() {
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
           <Link href="/signup?role=buyer">
-            <a>
-              <Button size="lg" className="bg-primary hover:bg-primary/90 text-white px-8" data-testid="button-post-requirement">
-                {t.hero.postRequirement}
-              </Button>
-            </a>
+            <Button size="lg" className="bg-primary hover:bg-primary/90 text-white px-8" data-testid="button-post-requirement">
+              {t.hero.postRequirement}
+            </Button>
           </Link>
           <Link href="/signup?role=seller">
-            <a>
-              <Button
-                size="lg"
-                variant="outline"
-                className="border-white/30 text-white hover:bg-white/10 backdrop-blur-sm px-8"
-                data-testid="button-become-seller"
-              >
-                {t.hero.becomeSeller}
-              </Button>
-            </a>
+            <Button
+              size="lg"
+              variant="outline"
+              className="border-white/30 text-white hover:bg-white/10 backdrop-blur-sm px-8"
+              data-testid="button-become-seller"
+            >
+              {t.hero.becomeSeller}
+            </Button>
           </Link>
         </div>
 
