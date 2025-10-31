@@ -53,7 +53,7 @@ export default function Marketplace() {
       <Navbar />
       <main className="flex-1 bg-background">
         <section className="py-12 bg-gradient-to-r from-primary/10 to-chart-1/10">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8">
             <h1 className="text-4xl md:text-5xl font-bold mb-4 text-center">
               RFQ Marketplace
             </h1>
@@ -77,7 +77,7 @@ export default function Marketplace() {
         </section>
 
         <section className="py-12">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex flex-wrap gap-2 mb-8 justify-center">
               {allCategories.map((category) => {
                 const Icon = categoryIcons[category] || Package2;
