@@ -115,6 +115,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // RFQ routes
+  app.get("/api/rfqs/marketplace", async (req, res) => {
+    try {
+      // Get all open RFQs for the marketplace
+      const allRfqs = await storage.getAllRfqs();
+      const openRfqs = allRfqs.filter(rfq => rfq.status === 'open');
+      res.json(openRfqs);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   app.get("/api/rfqs", async (req, res) => {
     try {
       const { buyerId, categoryId } = req.query;

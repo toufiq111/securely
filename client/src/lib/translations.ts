@@ -9,14 +9,15 @@ export const translations = {
       signup: 'Sign Up',
     },
     hero: {
-      headline: 'Where Every Payment Feels Safe.',
-      subheadline: "Bangladesh's first B2B payment assurance platform built to eliminate fraud, delays, and risk.",
+      headline: 'Where Every Payment Feels Safe',
+      subheadline: "Bangladesh's B2B payment assurance platform for construction, trading, media, garments, logistics, and export/import",
       postRequirement: 'Post Requirement',
       becomeSeller: 'Become a Verified Seller',
+      trustLine: 'Trusted by suppliers in Dhaka, Chattogram & Narayanganj',
       trustStats: {
-        businesses: '1,500+ Verified Businesses',
-        secured: '৳50Cr+ Secured',
-        deals: '850+ Safe Deals',
+        businesses: '500+ Verified Businesses',
+        secured: '৳25Cr+ Secured',
+        deals: '1,200+ Deals Completed',
       },
     },
     problem: {
@@ -196,14 +197,15 @@ export const translations = {
       signup: 'সাইন আপ',
     },
     hero: {
-      headline: 'যেখানে প্রতিটি পেমেন্ট নিরাপদ মনে হয়।',
-      subheadline: 'বাংলাদেশের প্রথম B2B পেমেন্ট নিশ্চয়তা প্ল্যাটফর্ম যা জালিয়াতি, বিলম্ব এবং ঝুঁকি দূর করতে তৈরি।',
+      headline: 'যেখানে প্রতিটি পেমেন্ট নিরাপদ মনে হয়',
+      subheadline: 'নির্মাণ, ব্যবসা, মিডিয়া, পোশাক, লজিস্টিকস এবং রপ্তানি/আমদানির জন্য বাংলাদেশের B2B পেমেন্ট নিশ্চয়তা প্ল্যাটফর্ম',
       postRequirement: 'চাহিদা পোস্ট করুন',
       becomeSeller: 'যাচাইকৃত বিক্রেতা হন',
+      trustLine: 'ঢাকা, চট্টগ্রাম ও নারায়ণগঞ্জের সরবরাহকারীদের দ্বারা বিশ্বস্ত',
       trustStats: {
-        businesses: '১,৫০০+ যাচাইকৃত ব্যবসা',
-        secured: '৳৫০ কোটি+ সুরক্ষিত',
-        deals: '৮৫০+ নিরাপদ লেনদেন',
+        businesses: '৫০০+ যাচাইকৃত ব্যবসা',
+        secured: '৳২৫ কোটি+ সুরক্ষিত',
+        deals: '১,২০০+ সম্পন্ন চুক্তি',
       },
     },
     problem: {
