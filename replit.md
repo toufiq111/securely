@@ -7,6 +7,14 @@ Securely is a bilingual (English/Bangla) B2B marketplace platform designed for B
 The application targets industries including Construction & Real Estate, Trading & Distribution, Media & Advertising, Garments & Textiles, Transport & Logistics, and Export/Import sectors.
 
 **Recent Updates:**
+- **Oct 31, 2025 (Late Evening):** Redesigned hero section with authentic Bangladeshi trade imagery:
+  - Replaced Western corporate background with 3 authentic Bangladeshi trade images (business handshake, shipping port, construction site)
+  - Implemented smooth 8-second cycling animation with 2-second fade transitions between images
+  - Added fintech-style digital overlays (Shield, Lock, Handshake, Taka icons) for visual depth
+  - Enhanced logo presentation with white circular background and improved shadows
+  - Upgraded button styling with larger sizes and enhanced visual hierarchy
+  - Mobile-responsive design with auto-scaling logo and stacked buttons
+  - Trust indicator displays "Trusted by suppliers in Dhaka, Chattogram & Narayanganj"
 - **Oct 31, 2025 (Evening):** Implemented escrow simulation and AI trust scoring system for investor demo:
   - Added escrow_transactions table with status tracking (held, released, disputed)
   - AdminDashboard now features escrow management section and AI Trust Scoring visualization
