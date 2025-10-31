@@ -1,0 +1,71 @@
+Replace the current hero section’s background animation with a professional cinematic-style video or image animation that authentically represents Bangladesh’s business and trade ecosystem, aligned with Securely’s brand identity.
+
+🔹 1️⃣ Visual Theme
+
+Create a smooth looping hero animation that transitions between 4 real Bangladeshi industry scenes, each reflecting Securely’s key market segments:
+
+Construction & Real Estate: skyline cranes, concrete mixer trucks, or workers on site.
+
+Garments & Textiles: fabric rolls, export packing lines, sewing floors.
+
+Trading & Logistics: Chittagong port, cargo trucks, containers, inland shipping.
+
+Media & Advertising: people working in studios, lights, digital campaign boards.
+
+Each scene should fade in/out softly over 8–10 seconds, with Securely’s teal–navy overlay (#009596, #003267) applied for brand harmony.
+
+🔹 2️⃣ Fintech Overlay & Effects
+
+Add animated fintech-style icons (lock 🔒, handshake 🤝, taka ৳, shield 🛡️) subtly moving across the screen.
+
+Keep opacity below 15% so they don’t distract from the main text.
+
+Integrate a moving teal gradient overlay (top-left to bottom-right) to give a modern, dynamic feel.
+
+🔹 3️⃣ Logo & Tagline Enhancement
+
+Keep the Securely logo centered inside a white semi-transparent circular badge (slightly smaller than before).
+
+Add a gentle glow effect around the logo to make it feel premium.
+
+Maintain tagline layout:
+
+Headline: “Where Every Payment Feels Safe.”
+
+Subheadline: “Bangladesh’s B2B payment assurance platform for construction, trading, media, garments, logistics, and export/import.”
+
+Buttons:
+
+“Post Requirement” (solid navy)
+
+“Become a Verified Seller” (outlined teal)
+
+Add hover animation (slight scale-up + shadow).
+
+🔹 4️⃣ Extra Cinematic Layer
+
+Add a soft depth-of-field blur transition when switching scenes (like a lens focus shift).
+
+Keep animation looping smoothly (no hard resets).
+
+Ensure image compression and lazy loading to maintain performance.
+
+🔹 5️⃣ Cultural Realism & Authenticity
+
+Use visuals that look like real Bangladeshi industries (Dhaka, Narayanganj, Chittagong, Gazipur).
+
+Avoid Western office images or foreign workers.
+
+Highlight local business scenes, e.g. small factories, bustling trade, port workers.
+
+Subtle Bangla signage or environment is a plus (to make it emotionally relatable).
+
+🔹 6️⃣ Mobile Responsiveness
+
+On mobile, display still version of the animation (first frame with slight gradient overlay).
+
+Keep all text and buttons perfectly centered and readable.
+
+✅ Final Goal:
+
+A visually stunning, emotionally authentic hero section that combines fintech professionalism with real Bangladeshi trade identity — projecting Securely as a trusted B2B payments brand born in Bangladesh for global credibility.

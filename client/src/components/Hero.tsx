@@ -7,25 +7,45 @@ import { useState, useEffect } from 'react';
 import heroImage1 from '@assets/stock_images/bangladeshi_business_b5f55d09.jpg';
 import heroImage2 from '@assets/stock_images/shipping_port_contai_64645a29.jpg';
 import heroImage3 from '@assets/stock_images/construction_site_cr_36f517dd.jpg';
+import heroImage4 from '@assets/stock_images/garment_textile_fact_de3164b4.jpg';
 import securelyLogo from '@assets/c2dc975c-b901-4e77-8446-51520058c6c9_1761913011556.png';
 
-const heroImages = [heroImage1, heroImage2, heroImage3];
+const heroImages = [heroImage1, heroImage2, heroImage3, heroImage4];
 
 export default function Hero() {
   const { t } = useLanguage();
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
+    // Check if mobile
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+
+    return () => {
+      window.removeEventListener('resize', checkMobile);
+    };
+  }, []);
+
+  useEffect(() => {
+    // Cycling animation (only on desktop)
+    if (isMobile) return;
+
     const interval = setInterval(() => {
       setCurrentImageIndex((prev) => (prev + 1) % heroImages.length);
     }, 8000);
 
-    return () => clearInterval(interval);
-  }, []);
+    return () => {
+      clearInterval(interval);
+    };
+  }, [isMobile]);
 
   return (
     <section className="relative min-h-[80vh] flex items-center overflow-hidden">
-      {/* Cycling Background Images */}
+      {/* Cycling Background Images with Blur Transition */}
       {heroImages.map((image, index) => (
         <div
           key={index}
@@ -37,45 +57,87 @@ export default function Hero() {
             backgroundSize: 'cover',
             backgroundPosition: 'center',
             transitionDuration: '2000ms',
+            filter: index === currentImageIndex ? 'blur(0px)' : 'blur(2px)',
+            transitionProperty: 'opacity, filter',
           }}
         />
       ))}
 
-      {/* Fintech Digital Overlays */}
+      {/* Moving Teal Gradient Overlay */}
+      <div 
+        className="absolute inset-0 pointer-events-none opacity-30"
+        style={{
+          background: 'linear-gradient(135deg, rgba(0, 149, 150, 0.3) 0%, transparent 50%, rgba(0, 50, 103, 0.3) 100%)',
+          animation: 'gradientShift 15s ease-in-out infinite',
+        }}
+      />
+
+      {/* Animated Fintech Digital Overlays */}
       <div className="absolute inset-0 pointer-events-none">
-        {/* Shield Icon - Top Right */}
-        <div className="absolute top-[15%] right-[10%] opacity-10">
+        {/* Shield Icon - Floating Animation */}
+        <div 
+          className="absolute opacity-[0.08]"
+          style={{
+            top: '15%',
+            right: '10%',
+            animation: 'float 8s ease-in-out infinite',
+          }}
+        >
           <Shield className="w-32 h-32 text-white" strokeWidth={1.5} />
         </div>
         
-        {/* Lock Icon - Bottom Left */}
-        <div className="absolute bottom-[20%] left-[8%] opacity-10">
+        {/* Lock Icon - Floating Animation (delayed) */}
+        <div 
+          className="absolute opacity-[0.10]"
+          style={{
+            bottom: '20%',
+            left: '8%',
+            animation: 'float 10s ease-in-out infinite 2s',
+          }}
+        >
           <Lock className="w-28 h-28 text-white" strokeWidth={1.5} />
         </div>
         
-        {/* Handshake Icon - Top Left */}
-        <div className="absolute top-[25%] left-[12%] opacity-8">
+        {/* Handshake Icon - Floating Animation (delayed) */}
+        <div 
+          className="absolute opacity-[0.08]"
+          style={{
+            top: '25%',
+            left: '12%',
+            animation: 'float 9s ease-in-out infinite 4s',
+          }}
+        >
           <Handshake className="w-24 h-24 text-accent" strokeWidth={1.5} />
         </div>
 
-        {/* Taka Symbol - Bottom Right */}
-        <div className="absolute bottom-[15%] right-[15%] opacity-10">
+        {/* Taka Symbol - Floating Animation */}
+        <div 
+          className="absolute opacity-[0.12]"
+          style={{
+            bottom: '15%',
+            right: '15%',
+            animation: 'float 11s ease-in-out infinite 1s',
+          }}
+        >
           <div className="text-white text-8xl font-bold font-[Poppins]">৳</div>
         </div>
       </div>
 
       {/* Content */}
       <div className="relative z-10 max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 py-24 text-center">
-        {/* Logo with White Circular Background */}
+        {/* Logo with Premium Glow Effect */}
         <div className="flex justify-center mb-8">
           <div 
-            className="bg-white rounded-full p-6 sm:p-8 backdrop-blur-sm shadow-2xl border-4 border-white/20"
+            className="bg-white/90 rounded-full p-5 sm:p-7 backdrop-blur-md"
+            style={{
+              boxShadow: '0 0 60px rgba(0, 149, 150, 0.4), 0 0 100px rgba(0, 149, 150, 0.2), 0 10px 30px rgba(0, 0, 0, 0.3)',
+            }}
             data-testid="hero-logo-container"
           >
             <img 
               src={securelyLogo} 
               alt="Securely Logo" 
-              className="w-[180px] sm:w-[220px] md:w-[280px] h-auto"
+              className="w-[160px] sm:w-[200px] md:w-[240px] h-auto"
               data-testid="hero-logo"
             />
           </div>
@@ -91,12 +153,12 @@ export default function Hero() {
           {t.hero.subheadline}
         </h2>
 
-        {/* CTA Buttons */}
+        {/* CTA Buttons with Hover Animations */}
         <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
           <Link href="/signup?role=buyer">
             <Button 
               size="lg" 
-              className="bg-primary hover:bg-primary/90 text-white px-10 py-6 text-lg font-semibold shadow-xl hover:shadow-2xl transition-all" 
+              className="bg-primary hover:bg-primary/90 text-white px-10 py-6 text-lg font-semibold shadow-xl transition-all hover:scale-105 hover:shadow-2xl" 
               data-testid="button-post-requirement"
             >
               {t.hero.postRequirement}
@@ -106,7 +168,7 @@ export default function Hero() {
             <Button
               size="lg"
               variant="outline"
-              className="border-2 border-accent/80 bg-accent/10 text-white hover:bg-accent/20 backdrop-blur-md px-10 py-6 text-lg font-semibold shadow-xl hover:shadow-2xl transition-all"
+              className="border-2 border-accent/80 bg-accent/10 text-white hover:bg-accent/20 backdrop-blur-md px-10 py-6 text-lg font-semibold shadow-xl transition-all hover:scale-105 hover:shadow-2xl"
               data-testid="button-become-seller"
             >
               {t.hero.becomeSeller}
@@ -125,6 +187,33 @@ export default function Hero() {
 
       {/* Subtle gradient overlay at bottom for transition */}
       <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-background/30 to-transparent pointer-events-none" />
+
+      {/* CSS Animations */}
+      <style>{`
+        @keyframes float {
+          0%, 100% {
+            transform: translateY(0px) translateX(0px);
+          }
+          25% {
+            transform: translateY(-20px) translateX(10px);
+          }
+          50% {
+            transform: translateY(-10px) translateX(-10px);
+          }
+          75% {
+            transform: translateY(-25px) translateX(5px);
+          }
+        }
+
+        @keyframes gradientShift {
+          0%, 100% {
+            transform: translateX(0%) translateY(0%);
+          }
+          50% {
+            transform: translateX(10%) translateY(10%);
+          }
+        }
+      `}</style>
     </section>
   );
 }
