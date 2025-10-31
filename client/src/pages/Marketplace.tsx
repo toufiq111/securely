@@ -8,10 +8,12 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Link } from 'wouter';
-import { Search, Package2, Building2, Shirt, Truck, Globe, Megaphone, CheckCircle2, MapPin, Calendar, CreditCard, Sparkles, Clock } from 'lucide-react';
-import type { Rfq, Supplier, Category } from '@shared/schema';
+import { Search, Package2, Building2, Shirt, Truck, Globe, Megaphone, CheckCircle2, MapPin, Calendar, CreditCard, Sparkles, Clock, MessageSquare } from 'lucide-react';
+import type { Rfq, Supplier, Category, Quotation } from '@shared/schema';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { translations } from '@/lib/translations';
+import { useAuth } from '@/contexts/AuthContext';
+import { QuotationDialog } from '@/components/QuotationDialog';
 
 const categoryIcons: Record<string, React.ComponentType<any>> = {
   'Construction': Building2,
@@ -25,9 +27,12 @@ const categoryIcons: Record<string, React.ComponentType<any>> = {
 export default function Marketplace() {
   const { language } = useLanguage();
   const t = translations[language];
+  const { user } = useAuth();
   const [selectedCategory, setSelectedCategory] = useState<string>('');
   const [searchQuery, setSearchQuery] = useState('');
   const [supplierSearch, setSupplierSearch] = useState('');
+  const [quotationDialogOpen, setQuotationDialogOpen] = useState(false);
+  const [selectedRfq, setSelectedRfq] = useState<Rfq | null>(null);
 
   const { data: rfqs = [], isLoading } = useQuery<Rfq[]>({
     queryKey: ['/api/rfqs/marketplace'],
@@ -39,6 +44,10 @@ export default function Marketplace() {
 
   const { data: suppliers = [] } = useQuery<Supplier[]>({
     queryKey: ['/api/suppliers'],
+  });
+
+  const { data: allQuotations = [] } = useQuery<Quotation[]>({
+    queryKey: ['/api/quotations'],
   });
 
   // Create a map of categoryId to category name
@@ -66,6 +75,24 @@ export default function Marketplace() {
 
   const allCategories = ['', ...categories.map(c => language === 'bn' ? c.namebn : c.name)];
   const categoryLabels = [t.allCategories, ...categories.map(c => language === 'bn' ? c.namebn : c.name)];
+
+  const getRfqQuotationCount = (rfqId: string) => {
+    return allQuotations.filter(q => q.rfqId === rfqId).length;
+  };
+
+  const hasUserSubmittedQuotation = (rfqId: string) => {
+    if (!user) return false;
+    return allQuotations.some(q => q.rfqId === rfqId && q.sellerId === user.id);
+  };
+
+  const handleSubmitBid = (rfq: Rfq) => {
+    if (!user || user.role !== 'seller') {
+      window.location.href = '/signup?role=seller';
+      return;
+    }
+    setSelectedRfq(rfq);
+    setQuotationDialogOpen(true);
+  };
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -147,6 +174,8 @@ export default function Marketplace() {
                   const daysToDeadline = (deadline.getTime() - now.getTime()) / (1000 * 60 * 60 * 24);
                   const isNew = daysOld <= 2;
                   const isClosingSoon = daysToDeadline > 0 && daysToDeadline <= 3;
+                  const quotationCount = getRfqQuotationCount(rfq.id);
+                  const alreadySubmitted = hasUserSubmittedQuotation(rfq.id);
                   
                   return (
                   <Card
@@ -182,6 +211,15 @@ export default function Marketplace() {
                         <span>{t.budget}: {rfq.budget}</span>
                         <span>•</span>
                         <span>{t.qty}: {rfq.quantity}</span>
+                        {quotationCount > 0 && (
+                          <>
+                            <span>•</span>
+                            <span className="flex items-center gap-1">
+                              <MessageSquare className="h-3 w-3" />
+                              {quotationCount}
+                            </span>
+                          </>
+                        )}
                       </div>
                     </CardHeader>
                     <CardContent>
@@ -204,13 +242,23 @@ export default function Marketplace() {
                           <span>{t.deadline}: {deadline.toLocaleDateString()}</span>
                         </div>
                       </div>
-                      <Link href="/signup?role=seller">
-                        <a>
-                          <Button size="sm" className="w-full" data-testid="button-submit-bid">
-                            {t.submitBid}
-                          </Button>
-                        </a>
-                      </Link>
+                      <Button 
+                        size="sm" 
+                        className="w-full" 
+                        data-testid="button-submit-bid"
+                        onClick={() => handleSubmitBid(rfq)}
+                        disabled={alreadySubmitted}
+                        variant={alreadySubmitted ? "outline" : "default"}
+                      >
+                        {alreadySubmitted ? (
+                          <span className="flex items-center gap-2">
+                            <CheckCircle2 className="h-4 w-4" />
+                            {t.alreadySubmitted}
+                          </span>
+                        ) : (
+                          t.submitBid
+                        )}
+                      </Button>
                     </CardContent>
                   </Card>
                   );
@@ -284,6 +332,13 @@ export default function Marketplace() {
         </section>
       </main>
       <Footer />
+      {selectedRfq && (
+        <QuotationDialog
+          rfq={selectedRfq}
+          open={quotationDialogOpen}
+          onOpenChange={setQuotationDialogOpen}
+        />
+      )}
     </div>
   );
 }
