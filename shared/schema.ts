@@ -11,6 +11,12 @@ export const users = pgTable("users", {
   company: text("company").notNull(),
   role: text("role").notNull(),
   isVerified: boolean("is_verified").notNull().default(false),
+  verificationStatus: text("verification_status").notNull().default('unsubmitted'),
+  tradeLicenseUrl: text("trade_license_url"),
+  nidUrl: text("nid_url"),
+  businessProofUrl: text("business_proof_url"),
+  verificationSubmittedAt: timestamp("verification_submitted_at"),
+  verificationReviewedAt: timestamp("verification_reviewed_at"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 

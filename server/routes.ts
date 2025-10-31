@@ -104,6 +104,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Verification routes
+  app.post("/api/verification/submit", async (req, res) => {
+    try {
+      const { userId, tradeLicenseUrl, nidUrl, businessProofUrl } = req.body;
+      const user = await storage.submitVerification(userId, {
+        tradeLicenseUrl,
+        nidUrl,
+        businessProofUrl,
+      });
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      // Remove password from response
+      const { password, ...safeUser } = user;
+      res.json(safeUser);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/verification/review", async (req, res) => {
+    try {
+      const { userId, status, isVerified } = req.body;
+      const user = await storage.updateVerificationStatus(userId, status, isVerified);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      // Remove password from response
+      const { password, ...safeUser } = user;
+      res.json(safeUser);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/verification/pending", async (req, res) => {
+    try {
+      const sellers = await storage.getPendingSellers();
+      // Remove passwords from all sellers
+      const safeSellers = sellers.map(({ password, ...seller }) => seller);
+      res.json(safeSellers);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   // Category routes
   app.get("/api/categories", async (req, res) => {
     try {

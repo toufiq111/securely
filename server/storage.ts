@@ -24,6 +24,9 @@ export interface IStorage {
   createUser(user: InsertUser): Promise<User>;
   getAllUsers(): Promise<User[]>;
   updateUserVerification(id: string, isVerified: boolean): Promise<User | undefined>;
+  submitVerification(id: string, documents: { tradeLicenseUrl: string; nidUrl: string; businessProofUrl: string }): Promise<User | undefined>;
+  updateVerificationStatus(id: string, status: string, isVerified: boolean): Promise<User | undefined>;
+  getPendingSellers(): Promise<User[]>;
 
   getAllCategories(): Promise<Category[]>;
   getCategory(id: string): Promise<Category | undefined>;
@@ -79,6 +82,42 @@ export class DbStorage implements IStorage {
       .where(eq(users.id, id))
       .returning();
     return result[0];
+  }
+
+  async submitVerification(id: string, documents: { tradeLicenseUrl: string; nidUrl: string; businessProofUrl: string }): Promise<User | undefined> {
+    const result = await db
+      .update(users)
+      .set({
+        tradeLicenseUrl: documents.tradeLicenseUrl,
+        nidUrl: documents.nidUrl,
+        businessProofUrl: documents.businessProofUrl,
+        verificationStatus: 'pending',
+        verificationSubmittedAt: new Date(),
+      })
+      .where(eq(users.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async updateVerificationStatus(id: string, status: string, isVerified: boolean): Promise<User | undefined> {
+    const result = await db
+      .update(users)
+      .set({
+        verificationStatus: status,
+        isVerified,
+        verificationReviewedAt: new Date(),
+      })
+      .where(eq(users.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async getPendingSellers(): Promise<User[]> {
+    return await db
+      .select()
+      .from(users)
+      .where(and(eq(users.role, 'seller'), eq(users.verificationStatus, 'pending')))
+      .orderBy(desc(users.verificationSubmittedAt));
   }
 
   async getAllCategories(): Promise<Category[]> {
