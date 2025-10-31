@@ -1,0 +1,158 @@
+🧩 Prompt Title: “Build Securely MVP — Bilingual RFQ Marketplace for SMEs”
+
+Prompt Body:
+
+Build a complete bilingual B2B RFQ marketplace web app called Securely (https://securelybd.com
+).
+
+🌐 Overview
+
+Securely is a trust-first B2B platform for Bangladesh that ensures timely payments between buyers and sellers.
+It allows buyers to post product/service requirements (RFQs), and verified sellers to bid/submit quotations.
+Buyers can then compare quotes, choose one, and confirm an order with payment assurance tracking.
+
+Use colors #003267 (deep navy) and #009596 (teal) as brand identity.
+Keep the interface simple, clean, and accessible for users with limited internet knowledge.
+
+⚙️ Key Modules to Build
+1️⃣ Landing Page (bilingual — English & বাংলা)
+
+Include sections:
+
+Hero: tagline “Securely – Assuring Payments. Empowering Trade.”
+
+Problem & Solution (text-rich)
+
+“How It Works” (3 steps: Post RFQ → Receive Bids → Secure Payment)
+
+“Industries We Serve”:
+• Construction & Real Estate
+• Trading & Distribution
+• Media & Advertising Agencies
+• Garments & Textiles
+• Transport & Logistics
+• Export / Import
+
+Testimonials
+
+FAQ
+
+CTA: “Join Securely — It’s Free”
+
+Footer with: About | Contact | Terms | Privacy
+
+Language toggle button (English / বাংলা)
+
+2️⃣ Authentication
+
+Signup/Login with role selection (Buyer or Seller).
+
+Email & password auth.
+
+Basic dashboard redirect after login.
+
+3️⃣ Buyer Dashboard
+
+“Post New RFQ” (title, category, description, quantity, delivery date).
+
+View “Active RFQs” (with status: Open / Quotation Received / Closed).
+
+View and accept seller quotations.
+
+4️⃣ Seller Dashboard
+
+View all open RFQs in their industry category.
+
+Submit quotation (price, delivery time, message).
+
+Mark profile as “Verified Seller” (manual toggle for now).
+
+“My Quotations” tab (track submitted quotes).
+
+5️⃣ Marketplace
+
+Public “Browse RFQs” page (for logged-in sellers).
+
+Filter by category and deadline.
+
+Verified seller badge beside name.
+
+6️⃣ Admin Panel (simple)
+
+Approve/reject sellers.
+
+Manage users & RFQs.
+
+View overall stats (e.g., total users, RFQs, quotes).
+
+7️⃣ Static Pages
+
+About Us (company story)
+
+Contact (form + email: hello@securelybd.com
+)
+
+Terms & Conditions
+
+Privacy Policy
+
+8️⃣ Bilingual Content
+
+Use simple Bengali translations (বাংলা toggle) for all text.
+
+Maintain English as the default language.
+
+💾 Tech Stack
+
+Frontend: React + Tailwind CSS
+
+Backend: Node.js + Express
+
+Database: SQLite (for simplicity)
+
+Authentication: JSON Web Token (JWT)
+
+Deployment: Replit-hosted full-stack app
+
+💡 Build Instructions
+
+Generate the landing page first (no login).
+
+Once done, build the authentication system (buyer/seller roles).
+
+Then create buyer/seller dashboards with RFQ and quotation features.
+
+Add bilingual toggle and content last.
+
+Save all progress at each step — do NOT regenerate entire app at once.
+
+🪙 Monetization (show in About or Footer)
+
+Securely earns 0.8%–2% commission from completed transactions.
+
+Free trial for first 3 transactions (both buyer & seller).
+
+Future: escrow payment and credit scoring.
+
+📈 Future Expansion (for investor demo)
+
+Add a section (placeholder) “Future Vision”:
+
+AI-based fraud detection
+
+Verified international trade partners (e.g., sugar, clinker, wheat)
+
+Blockchain-based transaction history
+
+Integration with banks and MFS (bKash, Nagad, etc.)
+
+🧭 Styling
+
+Use teal and navy theme (#009596, #003267).
+
+Modern fintech look (rounded cards, shadow, simple typography).
+
+Include favicon and header logo “Securely”.
+
+Output Goal:
+A complete, bilingual full-stack Securely MVP ready for demo — working RFQ → Quotation → Confirmation flow, with simple admin control and bilingual landing.

@@ -1,23 +1,179 @@
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import { useAuth } from '@/contexts/AuthContext';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { FileText, Package, AlertCircle } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import { FileText, Package, CheckCircle2, Eye } from 'lucide-react';
+import { useQuery, useMutation } from '@tanstack/react-query';
+import { useState } from 'react';
+import { apiRequest, queryClient } from '@/lib/queryClient';
+import { useToast } from '@/hooks/use-toast';
+import type { Rfq, Category, Quotation, User } from '@shared/schema';
 
 export default function BuyerDashboard() {
-  // TODO: remove mock functionality
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const [showNewRFQ, setShowNewRFQ] = useState(false);
+  const [selectedRfq, setSelectedRfq] = useState<string | null>(null);
+
+  const { data: categories } = useQuery<Category[]>({
+    queryKey: ['/api/categories'],
+  });
+
+  const { data: rfqs, isLoading } = useQuery<Rfq[]>({
+    queryKey: ['/api/rfqs', 'buyer', user?.id],
+    queryFn: async () => {
+      const response = await fetch(`/api/rfqs?buyerId=${user?.id}`);
+      return await response.json();
+    },
+    enabled: !!user,
+  });
+
+  const { data: quotations } = useQuery<Quotation[]>({
+    queryKey: ['/api/quotations', selectedRfq],
+    enabled: !!selectedRfq,
+  });
+
+  const { data: sellers } = useQuery<User[]>({
+    queryKey: ['/api/users'],
+  });
+
+  const createRfqMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const response = await apiRequest('POST', '/api/rfqs', data);
+      return await response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/rfqs', 'buyer', user?.id] });
+      queryClient.invalidateQueries({ queryKey: ['/api/rfqs'] });
+      setShowNewRFQ(false);
+      toast({ title: 'RFQ Posted Successfully' });
+    },
+  });
+
+  const awardQuotationMutation = useMutation({
+    mutationFn: async ({ rfqId, quotationId, sellerId }: any) => {
+      await apiRequest('PATCH', `/api/rfqs/${rfqId}/status`, { status: 'awarded', awardedSellerId: sellerId });
+      await apiRequest('PATCH', `/api/quotations/${quotationId}/status`, { status: 'accepted' });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/rfqs', 'buyer', user?.id] });
+      queryClient.invalidateQueries({ queryKey: ['/api/rfqs'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/quotations'] });
+      toast({ title: 'Quotation Awarded!' });
+    },
+  });
+
+  const [rfqForm, setRfqForm] = useState({
+    categoryId: '',
+    title: '',
+    description: '',
+    quantity: '',
+    budget: '',
+    deliveryDate: '',
+    quotationDeadline: '',
+  });
+
   const stats = [
-    { label: 'Total RFQs Posted', value: '12', icon: FileText },
-    { label: 'Successful Deals', value: '8', icon: Package },
-    { label: 'Pending Disputes', value: '1', icon: AlertCircle },
+    { label: 'Total RFQs', value: rfqs?.length || 0, icon: FileText },
+    { label: 'Awarded Deals', value: rfqs?.filter(r => r.status === 'awarded').length || 0, icon: Package },
+    { label: 'Active RFQs', value: rfqs?.filter(r => r.status === 'open').length || 0, icon: CheckCircle2 },
   ];
+
+  const handleSubmitRFQ = () => {
+    if (!user) return;
+    createRfqMutation.mutate({ ...rfqForm, buyerId: user.id });
+  };
+
+  const getSeller = (id?: string | null) => sellers?.find(s => s.id === id);
 
   return (
     <div className="flex flex-col min-h-screen">
       <Navbar />
       <main className="flex-1 bg-muted/30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <h1 className="text-3xl font-bold mb-8">Buyer Dashboard</h1>
+          <div className="flex items-center justify-between mb-8">
+            <div>
+              <h1 className="text-3xl font-bold">Buyer Dashboard</h1>
+              <p className="text-muted-foreground">Welcome back, {user?.name}</p>
+            </div>
+            <Dialog open={showNewRFQ} onOpenChange={setShowNewRFQ}>
+              <DialogTrigger asChild>
+                <Button data-testid="button-post-rfq">
+                  <FileText className="mr-2 h-4 w-4" />
+                  Post New RFQ
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+                <DialogHeader>
+                  <DialogTitle>Post New Requirement (RFQ)</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4 mt-4">
+                  <div>
+                    <Label>Category</Label>
+                    <Select value={rfqForm.categoryId} onValueChange={(v) => setRfqForm({ ...rfqForm, categoryId: v })}>
+                      <SelectTrigger data-testid="select-category">
+                        <SelectValue placeholder="Select category" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {categories?.map(cat => (
+                          <SelectItem key={cat.id} value={cat.id}>{cat.name}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label>Title</Label>
+                    <Input value={rfqForm.title} onChange={(e) => setRfqForm({ ...rfqForm, title: e.target.value })} placeholder="E.g., Need 10 tons of cement" data-testid="input-title" />
+                  </div>
+                  <div>
+                    <Label>Description</Label>
+                    <Textarea value={rfqForm.description} onChange={(e) => setRfqForm({ ...rfqForm, description: e.target.value })} rows={4} data-testid="input-description" />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label>Quantity</Label>
+                      <Input value={rfqForm.quantity} onChange={(e) => setRfqForm({ ...rfqForm, quantity: e.target.value })} placeholder="E.g., 10 tons" data-testid="input-quantity" />
+                    </div>
+                    <div>
+                      <Label>Budget (Optional)</Label>
+                      <Input value={rfqForm.budget} onChange={(e) => setRfqForm({ ...rfqForm, budget: e.target.value })} placeholder="E.g., ৳250,000" data-testid="input-budget" />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label>Delivery Date</Label>
+                      <Input type="date" value={rfqForm.deliveryDate} onChange={(e) => setRfqForm({ ...rfqForm, deliveryDate: e.target.value })} data-testid="input-delivery-date" />
+                    </div>
+                    <div>
+                      <Label>Quotation Deadline</Label>
+                      <Input type="date" value={rfqForm.quotationDeadline} onChange={(e) => setRfqForm({ ...rfqForm, quotationDeadline: e.target.value })} data-testid="input-quotation-deadline" />
+                    </div>
+                  </div>
+                  <Button onClick={handleSubmitRFQ} className="w-full" disabled={createRfqMutation.isPending} data-testid="button-submit-rfq">
+                    {createRfqMutation.isPending ? 'Posting...' : 'Post RFQ'}
+                  </Button>
+                </div>
+              </DialogContent>
+            </Dialog>
+          </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
             {stats.map((stat, index) => (
@@ -31,25 +187,90 @@ export default function BuyerDashboard() {
             ))}
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Button className="h-24" data-testid="button-post-rfq">
-              <FileText className="mr-2 h-5 w-5" />
-              Post New Requirement
-            </Button>
-            <Button variant="outline" className="h-24" data-testid="button-my-rfqs">
-              <Package className="mr-2 h-5 w-5" />
-              My RFQs
-            </Button>
-            <Button variant="outline" className="h-24" data-testid="button-my-orders">
-              <Package className="mr-2 h-5 w-5" />
-              My Orders
-            </Button>
-          </div>
-
-          <Card className="mt-8 p-6">
-            <h2 className="text-xl font-bold mb-4">Recent Activity</h2>
-            <p className="text-muted-foreground">Full dashboard functionality coming soon...</p>
+          <Card className="p-6">
+            <h2 className="text-xl font-bold mb-4">My RFQs</h2>
+            {isLoading ? (
+              <p>Loading...</p>
+            ) : rfqs && rfqs.length > 0 ? (
+              <div className="space-y-4">
+                {rfqs.map((rfq) => (
+                  <Card key={rfq.id} className="p-4 hover-elevate" data-testid={`rfq-${rfq.id}`}>
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1">
+                        <h3 className="font-semibold text-lg">{rfq.title}</h3>
+                        <p className="text-sm text-muted-foreground mt-1">{rfq.description}</p>
+                        <div className="flex items-center gap-4 mt-2 text-sm">
+                          <span>Quantity: {rfq.quantity}</span>
+                          {rfq.budget && <span>Budget: {rfq.budget}</span>}
+                          <span className={`px-2 py-1 rounded text-xs ${
+                            rfq.status === 'open' ? 'bg-green-100 text-green-800' :
+                            rfq.status === 'awarded' ? 'bg-blue-100 text-blue-800' :
+                            'bg-gray-100 text-gray-800'
+                          }`}>
+                            {rfq.status.toUpperCase()}
+                          </span>
+                        </div>
+                      </div>
+                      <Button variant="outline" size="sm" onClick={() => setSelectedRfq(rfq.id)} data-testid={`button-view-quotes-${rfq.id}`}>
+                        <Eye className="mr-2 h-4 w-4" />
+                        View Quotes
+                      </Button>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            ) : (
+              <p className="text-muted-foreground">No RFQs posted yet. Click "Post New RFQ" to get started!</p>
+            )}
           </Card>
+
+          {selectedRfq && quotations && (
+            <Card className="p-6 mt-6">
+              <h2 className="text-xl font-bold mb-4">Quotations Received</h2>
+              <div className="space-y-4">
+                {quotations.map((quote) => {
+                  const seller = getSeller(quote.sellerId);
+                  return (
+                    <Card key={quote.id} className="p-4" data-testid={`quotation-${quote.id}`}>
+                      <div className="flex items-start justify-between">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2">
+                            <h3 className="font-semibold">{seller?.company}</h3>
+                            {seller?.isVerified && (
+                              <CheckCircle2 className="h-4 w-4 text-blue-500" />
+                            )}
+                          </div>
+                          <p className="text-sm text-muted-foreground mt-1">{quote.note}</p>
+                          <div className="flex items-center gap-4 mt-2 text-sm">
+                            <span className="font-semibold text-primary">Price: {quote.price}</span>
+                            <span>Delivery: {quote.deliveryTime}</span>
+                            <span className={`px-2 py-1 rounded text-xs ${
+                              quote.status === 'accepted' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
+                            }`}>
+                              {quote.status.toUpperCase()}
+                            </span>
+                          </div>
+                        </div>
+                        {quote.status === 'pending' && (
+                          <Button
+                            onClick={() => awardQuotationMutation.mutate({
+                              rfqId: selectedRfq,
+                              quotationId: quote.id,
+                              sellerId: quote.sellerId,
+                            })}
+                            disabled={awardQuotationMutation.isPending}
+                            data-testid={`button-award-${quote.id}`}
+                          >
+                            Award Deal
+                          </Button>
+                        )}
+                      </div>
+                    </Card>
+                  );
+                })}
+              </div>
+            </Card>
+          )}
         </div>
       </main>
       <Footer />

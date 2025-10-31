@@ -1,6 +1,7 @@
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { useAuth } from '@/contexts/AuthContext';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -8,6 +9,8 @@ import { Label } from '@/components/ui/label';
 import { useState } from 'react';
 import { useLocation } from 'wouter';
 import { useToast } from '@/hooks/use-toast';
+import { useMutation } from '@tanstack/react-query';
+import { apiRequest } from '@/lib/queryClient';
 import {
   Select,
   SelectContent,
@@ -16,11 +19,23 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 
+type SafeUser = Omit<{
+  id: string;
+  email: string;
+  password: string;
+  name: string;
+  company: string;
+  role: string;
+  isVerified: boolean;
+  createdAt: Date;
+}, 'password'>;
+
 export default function Auth() {
   const { t } = useLanguage();
-  const [, setLocation] = useLocation();
+  const { login } = useAuth();
+  const [location, setLocation] = useLocation();
   const { toast } = useToast();
-  const [isLogin, setIsLogin] = useState(true);
+  const [isLogin, setIsLogin] = useState(location === '/login');
   const [formData, setFormData] = useState({
     email: '',
     password: '',
@@ -29,25 +44,75 @@ export default function Auth() {
     role: 'buyer',
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    console.log(isLogin ? 'Login:' : 'Signup:', formData);
-    
-    toast({
-      title: isLogin ? 'Login Successful' : 'Account Created',
-      description: isLogin ? 'Welcome back!' : 'Please check your email to verify your account.',
-    });
-
-    // TODO: remove mock functionality - simulate redirect to dashboard
-    setTimeout(() => {
-      if (formData.role === 'buyer') {
+  const loginMutation = useMutation({
+    mutationFn: async (data: { email: string; password: string }) => {
+      const response = await apiRequest('POST', '/api/auth/login', data);
+      return await response.json() as SafeUser;
+    },
+    onSuccess: (user) => {
+      login(user);
+      toast({
+        title: 'Login Successful',
+        description: `Welcome back, ${user.name}!`,
+      });
+      
+      if (user.role === 'buyer') {
         setLocation('/buyer/dashboard');
-      } else if (formData.role === 'seller') {
+      } else if (user.role === 'seller') {
         setLocation('/seller/dashboard');
       } else {
         setLocation('/admin/dashboard');
       }
-    }, 1500);
+    },
+    onError: () => {
+      toast({
+        title: 'Login Failed',
+        description: 'Invalid email or password',
+        variant: 'destructive',
+      });
+    },
+  });
+
+  const registerMutation = useMutation({
+    mutationFn: async (data: typeof formData) => {
+      const response = await apiRequest('POST', '/api/auth/register', data);
+      return await response.json() as SafeUser;
+    },
+    onSuccess: (user) => {
+      login(user);
+      toast({
+        title: 'Account Created',
+        description: 'Welcome to Securely!',
+      });
+      
+      if (user.role === 'buyer') {
+        setLocation('/buyer/dashboard');
+      } else if (user.role === 'seller') {
+        setLocation('/seller/dashboard');
+      } else {
+        setLocation('/admin/dashboard');
+      }
+    },
+    onError: (error: any) => {
+      toast({
+        title: 'Registration Failed',
+        description: error.message || 'Please try again',
+        variant: 'destructive',
+      });
+    },
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (isLogin) {
+      loginMutation.mutate({
+        email: formData.email,
+        password: formData.password,
+      });
+    } else {
+      registerMutation.mutate(formData);
+    }
   };
 
   return (
@@ -124,8 +189,17 @@ export default function Auth() {
               />
             </div>
 
-            <Button type="submit" className="w-full" data-testid="button-submit">
-              {isLogin ? t.auth.loginButton : t.auth.signupButton}
+            <Button 
+              type="submit" 
+              className="w-full" 
+              data-testid="button-submit"
+              disabled={loginMutation.isPending || registerMutation.isPending}
+            >
+              {loginMutation.isPending || registerMutation.isPending
+                ? 'Please wait...'
+                : isLogin
+                ? t.auth.loginButton
+                : t.auth.signupButton}
             </Button>
           </form>
 

@@ -7,15 +7,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Auth routes
   app.post("/api/auth/register", async (req, res) => {
     try {
-      const userData = insertUserSchema.parse(req.body);
-      const existingUser = await storage.getUserByEmail(userData.email);
+      const { email, password, name, company, role } = req.body;
+      const existingUser = await storage.getUserByEmail(email);
 
       if (existingUser) {
         return res.status(400).json({ message: "Email already exists" });
       }
 
-      const user = await storage.createUser(userData);
-      res.json(user);
+      // Server-assigned roles only (prevent privilege escalation)
+      const safeRole = (role === 'buyer' || role === 'seller') ? role : 'buyer';
+      
+      const user = await storage.createUser({
+        email,
+        password,
+        name,
+        company,
+        role: safeRole,
+        isVerified: false,
+      });
+
+      // Remove password from response
+      const { password: _, ...userWithoutPassword } = user;
+      res.json(userWithoutPassword);
     } catch (error: any) {
       res.status(400).json({ message: error.message });
     }
@@ -30,7 +43,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: "Invalid credentials" });
       }
 
-      res.json(user);
+      // Remove password from response
+      const { password: _, ...userWithoutPassword } = user;
+      res.json(userWithoutPassword);
     } catch (error: any) {
       res.status(400).json({ message: error.message });
     }
@@ -40,7 +55,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/users", async (req, res) => {
     try {
       const users = await storage.getAllUsers();
-      res.json(users);
+      // Remove passwords from all users
+      const safeUsers = users.map(({ password, ...user }) => user);
+      res.json(safeUsers);
     } catch (error: any) {
       res.status(500).json({ message: error.message });
     }
@@ -52,7 +69,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!user) {
         return res.status(404).json({ message: "User not found" });
       }
-      res.json(user);
+      // Remove password from response
+      const { password, ...safeUser } = user;
+      res.json(safeUser);
     } catch (error: any) {
       res.status(500).json({ message: error.message });
     }
@@ -65,7 +84,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!user) {
         return res.status(404).json({ message: "User not found" });
       }
-      res.json(user);
+      // Remove password from response
+      const { password, ...safeUser } = user;
+      res.json(safeUser);
     } catch (error: any) {
       res.status(500).json({ message: error.message });
     }

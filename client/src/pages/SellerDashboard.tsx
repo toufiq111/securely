@@ -1,23 +1,102 @@
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import { useAuth } from '@/contexts/AuthContext';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { FileText, Package, Star } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { FileText, Package, Star, BadgeCheck, Send } from 'lucide-react';
+import { useQuery, useMutation } from '@tanstack/react-query';
+import { useState } from 'react';
+import { apiRequest, queryClient } from '@/lib/queryClient';
+import { useToast } from '@/hooks/use-toast';
+import type { Rfq, Category, Quotation, User } from '@shared/schema';
 
 export default function SellerDashboard() {
-  // TODO: remove mock functionality
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const [selectedRfq, setSelectedRfq] = useState<string | null>(null);
+
+  const { data: categories } = useQuery<Category[]>({
+    queryKey: ['/api/categories'],
+  });
+
+  const { data: allRfqs } = useQuery<Rfq[]>({
+    queryKey: ['/api/rfqs'],
+  });
+
+  const { data: myQuotations } = useQuery<Quotation[]>({
+    queryKey: ['/api/quotations', 'seller', user?.id],
+    queryFn: async () => {
+      const response = await fetch(`/api/quotations?sellerId=${user?.id}`);
+      return await response.json();
+    },
+    enabled: !!user,
+  });
+
+  const { data: buyers } = useQuery<User[]>({
+    queryKey: ['/api/users'],
+  });
+
+  const submitQuotationMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const response = await apiRequest('POST', '/api/quotations', data);
+      return await response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/quotations', 'seller', user?.id] });
+      queryClient.invalidateQueries({ queryKey: ['/api/quotations'] });
+      setSelectedRfq(null);
+      toast({ title: 'Quotation Submitted Successfully!' });
+    },
+  });
+
+  const [quotationForm, setQuotationForm] = useState({
+    price: '',
+    deliveryTime: '',
+    note: '',
+  });
+
+  const openRfqs = allRfqs?.filter(r => r.status === 'open') || [];
+  const acceptedQuotations = myQuotations?.filter(q => q.status === 'accepted') || [];
+  const pendingQuotations = myQuotations?.filter(q => q.status === 'pending') || [];
+
   const stats = [
-    { label: 'Total Bids Submitted', value: '24', icon: FileText },
-    { label: 'Accepted Orders', value: '15', icon: Package },
-    { label: 'Rating', value: '4.8', icon: Star },
+    { label: 'Total Bids', value: myQuotations?.length || 0, icon: FileText },
+    { label: 'Accepted Deals', value: acceptedQuotations.length, icon: Package },
+    { label: 'Rating', value: user?.isVerified ? '4.8' : 'N/A', icon: Star },
   ];
+
+  const handleSubmitQuotation = () => {
+    if (!user || !selectedRfq) return;
+    submitQuotationMutation.mutate({
+      ...quotationForm,
+      rfqId: selectedRfq,
+      sellerId: user.id,
+    });
+  };
+
+  const getBuyer = (id?: string | null) => buyers?.find(b => b.id === id);
+  const getCategory = (id?: string | null) => categories?.find(c => c.id === id);
 
   return (
     <div className="flex flex-col min-h-screen">
       <Navbar />
       <main className="flex-1 bg-muted/30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <h1 className="text-3xl font-bold mb-8">Seller Dashboard</h1>
+          <div className="flex items-center justify-between mb-8">
+            <div>
+              <h1 className="text-3xl font-bold flex items-center gap-2">
+                Seller Dashboard
+                {user?.isVerified && (
+                  <BadgeCheck className="h-6 w-6 text-blue-500" data-testid="verified-badge" />
+                )}
+              </h1>
+              <p className="text-muted-foreground">Welcome back, {user?.company}</p>
+            </div>
+          </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
             {stats.map((stat, index) => (
@@ -31,24 +110,132 @@ export default function SellerDashboard() {
             ))}
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Button className="h-24" data-testid="button-available-rfqs">
-              <FileText className="mr-2 h-5 w-5" />
-              Available RFQs
-            </Button>
-            <Button variant="outline" className="h-24" data-testid="button-my-bids">
-              <Package className="mr-2 h-5 w-5" />
-              My Bids
-            </Button>
-            <Button variant="outline" className="h-24" data-testid="button-my-orders">
-              <Package className="mr-2 h-5 w-5" />
-              My Orders
-            </Button>
-          </div>
+          <Card className="p-6 mb-6">
+            <h2 className="text-xl font-bold mb-4">Available RFQs (Open for Bidding)</h2>
+            {openRfqs.length > 0 ? (
+              <div className="space-y-4">
+                {openRfqs.map((rfq) => {
+                  const buyer = getBuyer(rfq.buyerId);
+                  const category = getCategory(rfq.categoryId);
+                  const hasSubmitted = myQuotations?.some(q => q.rfqId === rfq.id);
 
-          <Card className="mt-8 p-6">
-            <h2 className="text-xl font-bold mb-4">Recent Activity</h2>
-            <p className="text-muted-foreground">Full dashboard functionality coming soon...</p>
+                  return (
+                    <Card key={rfq.id} className="p-4 hover-elevate" data-testid={`rfq-${rfq.id}`}>
+                      <div className="flex items-start justify-between">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-1">
+                            <h3 className="font-semibold text-lg">{rfq.title}</h3>
+                            <span className="text-xs bg-primary/10 text-primary px-2 py-1 rounded">
+                              {category?.name}
+                            </span>
+                          </div>
+                          <p className="text-sm text-muted-foreground mt-1">{rfq.description}</p>
+                          <div className="flex items-center gap-4 mt-2 text-sm">
+                            <span>Quantity: {rfq.quantity}</span>
+                            {rfq.budget && <span>Budget: {rfq.budget}</span>}
+                            <span>Deadline: {rfq.quotationDeadline}</span>
+                            <span className="text-muted-foreground">Posted by: {buyer?.company}</span>
+                          </div>
+                        </div>
+                        {hasSubmitted ? (
+                          <Button variant="outline" size="sm" disabled>
+                            Bid Submitted
+                          </Button>
+                        ) : (
+                          <Dialog open={selectedRfq === rfq.id} onOpenChange={(open) => setSelectedRfq(open ? rfq.id : null)}>
+                            <DialogTrigger asChild>
+                              <Button size="sm" data-testid={`button-submit-bid-${rfq.id}`}>
+                                <Send className="mr-2 h-4 w-4" />
+                                Submit Bid
+                              </Button>
+                            </DialogTrigger>
+                            <DialogContent>
+                              <DialogHeader>
+                                <DialogTitle>Submit Quotation for: {rfq.title}</DialogTitle>
+                              </DialogHeader>
+                              <div className="space-y-4 mt-4">
+                                <div>
+                                  <Label>Your Price</Label>
+                                  <Input
+                                    value={quotationForm.price}
+                                    onChange={(e) => setQuotationForm({ ...quotationForm, price: e.target.value })}
+                                    placeholder="E.g., ৳245,000"
+                                    data-testid="input-price"
+                                  />
+                                </div>
+                                <div>
+                                  <Label>Delivery Time</Label>
+                                  <Input
+                                    value={quotationForm.deliveryTime}
+                                    onChange={(e) => setQuotationForm({ ...quotationForm, deliveryTime: e.target.value })}
+                                    placeholder="E.g., 10 days"
+                                    data-testid="input-delivery-time"
+                                  />
+                                </div>
+                                <div>
+                                  <Label>Note (Optional)</Label>
+                                  <Textarea
+                                    value={quotationForm.note}
+                                    onChange={(e) => setQuotationForm({ ...quotationForm, note: e.target.value })}
+                                    rows={4}
+                                    placeholder="Any additional details..."
+                                    data-testid="input-note"
+                                  />
+                                </div>
+                                <Button
+                                  onClick={handleSubmitQuotation}
+                                  className="w-full"
+                                  disabled={submitQuotationMutation.isPending}
+                                  data-testid="button-submit-quotation"
+                                >
+                                  {submitQuotationMutation.isPending ? 'Submitting...' : 'Submit Quotation'}
+                                </Button>
+                              </div>
+                            </DialogContent>
+                          </Dialog>
+                        )}
+                      </div>
+                    </Card>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="text-muted-foreground">No open RFQs available at the moment.</p>
+            )}
+          </Card>
+
+          <Card className="p-6">
+            <h2 className="text-xl font-bold mb-4">My Quotations</h2>
+            {myQuotations && myQuotations.length > 0 ? (
+              <div className="space-y-4">
+                {myQuotations.map((quote) => {
+                  const rfq = allRfqs?.find(r => r.id === quote.rfqId);
+                  const buyer = getBuyer(rfq?.buyerId);
+
+                  return (
+                    <Card key={quote.id} className="p-4" data-testid={`quotation-${quote.id}`}>
+                      <div className="flex items-start justify-between">
+                        <div className="flex-1">
+                          <h3 className="font-semibold">{rfq?.title}</h3>
+                          <p className="text-sm text-muted-foreground mt-1">Buyer: {buyer?.company}</p>
+                          <div className="flex items-center gap-4 mt-2 text-sm">
+                            <span className="font-semibold text-primary">Your Price: {quote.price}</span>
+                            <span>Delivery: {quote.deliveryTime}</span>
+                            <span className={`px-2 py-1 rounded text-xs ${
+                              quote.status === 'accepted' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
+                            }`}>
+                              {quote.status.toUpperCase()}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    </Card>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="text-muted-foreground">No quotations submitted yet.</p>
+            )}
           </Card>
         </div>
       </main>
