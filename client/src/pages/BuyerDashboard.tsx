@@ -47,7 +47,12 @@ export default function BuyerDashboard() {
   });
 
   const { data: quotations } = useQuery<Quotation[]>({
-    queryKey: ['/api/quotations', selectedRfq],
+    queryKey: ['/api/quotations', 'rfq', selectedRfq],
+    queryFn: async () => {
+      if (!selectedRfq) return [];
+      const response = await fetch(`/api/quotations?rfqId=${selectedRfq}`);
+      return await response.json();
+    },
     enabled: !!selectedRfq,
   });
 
