@@ -1,0 +1,148 @@
+Update the Securely app you’ve built and make it look like a fully working B2B platform with real data.
+
+1. Logo & Header
+
+Increase the Securely logo size in the navbar by 30–40%.
+
+Put the logo on a white background strip so it never gets hidden by hero images.
+
+Keep the colors: navy #003267 and teal #009596.
+
+On scroll, keep the header sticky and white so the logo stays visible.
+
+2. Hero Section Fix
+
+Reduce the blue overlay on the hero image OR replace the hero image with a lighter fintech illustration so the logo is clearly visible.
+
+Hero text:
+
+H1: Where Every Payment Feels Safe.
+
+H2 (sub): Bangladesh’s B2B payment assurance platform for construction, trading, media, garments, logistics, and export/import.
+
+Buttons: Post Requirement (primary) and Become a Verified Seller (secondary).
+
+3. Marketplace Must NOT Be Empty
+Preload the marketplace with demo RFQs for every category. Insert at least 3 RFQs per category:
+
+Construction & Real Estate
+
+“Supply 10 tons of premium cement for Dhaka site” — budget BDT 1,80,000 — deadline 12 Nov — location: Dhaka
+
+“Electrical fittings for 8-storey commercial building” — budget BDT 95,000 — deadline 10 Nov — location: Chattogram
+
+“Ready-mix concrete for Gulshan project” — budget BDT 4,50,000 — deadline 15 Nov
+
+Garments & Textiles
+
+“Knitted cotton fabric, 2,000 yards, for export order” — budget BDT 3,20,000 — deadline 9 Nov
+
+“Heat transfer labels for 5,000 pcs” — budget BDT 55,000 — deadline 7 Nov
+
+“Packaging & poly for woven shirts” — budget BDT 40,000 — deadline 11 Nov
+
+Media & Advertising
+
+“30-sec TVC production for local brand” — budget BDT 2,50,000 — deadline 18 Nov
+
+“Post-production + color grading” — budget BDT 80,000 — deadline 12 Nov
+
+“Digital campaign content for 1 month” — budget BDT 1,20,000 — deadline 20 Nov
+
+Trading & Distribution
+
+“Food-grade plastic containers (5,000 pcs)” — budget BDT 2,10,000 — deadline 13 Nov
+
+“Stationery supply for regional office (12 items)” — budget BDT 65,000 — deadline 6 Nov
+
+“Auto spare parts import partner” — budget BDT 3,60,000 — deadline 25 Nov
+
+Transport & Logistics
+
+“Monthly logistics contract for Dhaka–Chattogram route” — budget BDT 1,00,000 — deadline 8 Nov
+
+“Reefer truck for perishable goods (daily)” — budget BDT 70,000 — deadline 9 Nov
+
+“Warehouse space (Mirpur)” — budget BDT 55,000 — deadline 15 Nov
+
+Export / Import
+
+“Clinker import — verified supplier only” — budget USD 30,000 — deadline 30 Nov
+
+“Wheat shipment trial order” — budget USD 12,000 — deadline 28 Nov
+
+“Chemicals for textile (Bangladesh buyer, LC possible)” — budget USD 8,500 — deadline 26 Nov
+
+Show these RFQs immediately in /marketplace with filters working.
+
+4. Auto-create sample users
+
+Buyer (Dhaka Construction Ltd) — show 2 active RFQs and 1 awarded deal
+
+Buyer (Ocean Trade BD) — show 1 RFQ in Export/Import
+
+Seller (Bengal Logistics) — verified = true
+
+Seller (Tex & Stitch Suppliers) — verified = false
+
+Seller (Dhaka Building Materials) — verified = true
+
+5. Buyer Dashboard Enrichment
+
+On the buyer dashboard, show:
+
+Total RFQs: 3
+
+Awarded Deals: 1
+
+Pending Quotations: 4
+
+List RFQs in cards with: title, category, budget, deadline, and button “View Quotes”.
+
+When opening “View Quotes”, show at least 3 example quotes with different prices and delivery times so it looks realistic.
+
+6. Seller Dashboard Enrichment
+
+On seller dashboard, show a section: “Open RFQs in Your Category” with 5–6 items.
+
+Show “My Quotations” with statuses: Pending, Awarded, Rejected.
+
+If seller is Verified, show a teal badge beside name: “Verified Seller”.
+
+7. Content for Investor Confidence
+Add a new page/section called “Why Securely” and link it in the top navigation (or inside About).
+This page should contain:
+
+Problem: delayed B2B payments (1–12 months), disputes, cash culture
+
+Our solution: digital contracts + verified RFQ + escrow simulation + dispute workflow
+
+Business model: 0.8%–2% commission per secured transaction, seller visibility subscription, arbitration fee
+
+Traction (demo): “Platform ready for pilot with construction, garment and media suppliers.”
+
+Future: international trade assurance and bank/MFS partnerships
+
+8. Bilingual Fix
+
+Make sure the marketplace headings, dashboard labels, and RFQ form labels also change when the user clicks বাংলা.
+
+For Bengali, use simple business Bangla, e.g.:
+
+“নতুন চাহিদা পোস্ট করুন”
+
+“কোটেশন দেখুন”
+
+“যাচাইকৃত সরবরাহকারী”
+
+“বিভাগ নির্বাচন করুন”
+
+9. Final UI Polish
+
+Increase page content width a bit (max-width 1180px).
+
+Add subtle background pattern on landing so it doesn’t look empty.
+
+Add small “Trusted by suppliers in Dhaka, Chattogram & Narayanganj” line under hero.
+
+Goal: make the app look busy, real, and investor-ready — not empty.

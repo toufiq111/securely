@@ -39,6 +39,7 @@ export interface IStorage {
   getQuotationsBySeller(sellerId: string): Promise<Quotation[]>;
   createQuotation(quotation: InsertQuotation): Promise<Quotation>;
   updateQuotationStatus(id: string, status: string): Promise<Quotation | undefined>;
+  clearAllData(): Promise<void>;
 }
 
 export class DbStorage implements IStorage {
@@ -164,6 +165,14 @@ export class DbStorage implements IStorage {
       .where(eq(quotations.id, id))
       .returning();
     return result[0];
+  }
+
+  async clearAllData(): Promise<void> {
+    // Delete in order to respect foreign key constraints
+    await db.delete(quotations);
+    await db.delete(rfqs);
+    await db.delete(users);
+    await db.delete(categories);
   }
 }
 
