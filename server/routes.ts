@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertUserSchema, insertRfqSchema, insertQuotationSchema, insertSupplierSchema } from "@shared/schema";
 import bcrypt from "bcrypt";
+import { z } from "zod";
 
 const SALT_ROUNDS = 10;
 
@@ -105,42 +106,86 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Verification routes
+  // NOTE: These routes currently lack proper authentication middleware
+  // TODO: Add session-based auth middleware to verify req.user before accessing these endpoints
   app.post("/api/verification/submit", async (req, res) => {
     try {
-      const { userId, tradeLicenseUrl, nidUrl, businessProofUrl } = req.body;
-      const user = await storage.submitVerification(userId, {
-        tradeLicenseUrl,
-        nidUrl,
-        businessProofUrl,
+      // Validate request body
+      const verificationSchema = z.object({
+        userId: z.string().min(1),
+        tradeLicenseUrl: z.string().min(1),
+        tinBinUrl: z.string().optional(),
+        nidUrl: z.string().min(1),
+        businessProofUrl: z.string().min(1),
+        businessAddress: z.string().optional(),
+        companyLogoUrl: z.string().optional(),
       });
+
+      const validatedData = verificationSchema.parse(req.body);
+
+      // Verify the user exists and is a seller
+      const existingUser = await storage.getUser(validatedData.userId);
+      if (!existingUser) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      if (existingUser.role !== 'seller') {
+        return res.status(403).json({ message: "Only sellers can submit verification" });
+      }
+
+      const user = await storage.submitVerification(validatedData.userId, validatedData);
       if (!user) {
         return res.status(404).json({ message: "User not found" });
       }
+      
       // Remove password from response
       const { password, ...safeUser } = user;
       res.json(safeUser);
     } catch (error: any) {
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ message: "Invalid request data", errors: error.errors });
+      }
       res.status(400).json({ message: error.message });
     }
   });
 
   app.post("/api/verification/review", async (req, res) => {
     try {
-      const { userId, status, isVerified } = req.body;
-      const user = await storage.updateVerificationStatus(userId, status, isVerified);
+      // Validate request body
+      const reviewSchema = z.object({
+        userId: z.string().min(1),
+        status: z.enum(['verified', 'rejected']),
+        isVerified: z.boolean(),
+      });
+
+      const validatedData = reviewSchema.parse(req.body);
+
+      // TODO: Add proper auth check to ensure only admins can access this endpoint
+
+      const user = await storage.updateVerificationStatus(
+        validatedData.userId,
+        validatedData.status,
+        validatedData.isVerified
+      );
+      
       if (!user) {
         return res.status(404).json({ message: "User not found" });
       }
+      
       // Remove password from response
       const { password, ...safeUser } = user;
       res.json(safeUser);
     } catch (error: any) {
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ message: "Invalid request data", errors: error.errors });
+      }
       res.status(400).json({ message: error.message });
     }
   });
 
   app.get("/api/verification/pending", async (req, res) => {
     try {
+      // TODO: Add proper auth check to ensure only admins can access this endpoint
+      
       const sellers = await storage.getPendingSellers();
       // Remove passwords from all sellers
       const safeSellers = sellers.map(({ password, ...seller }) => seller);

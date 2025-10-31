@@ -27,8 +27,11 @@ import type { User } from '@shared/schema';
 
 const verificationSchema = z.object({
   tradeLicenseUrl: z.string().min(1, 'Trade license is required'),
+  tinBinUrl: z.string().min(1, 'TIN/BIN certificate is required'),
   nidUrl: z.string().min(1, 'NID is required'),
   businessProofUrl: z.string().min(1, 'Business proof is required'),
+  businessAddress: z.string().min(1, 'Business address is required'),
+  companyLogoUrl: z.string().optional(),
 });
 
 export default function SellerVerification() {
@@ -42,8 +45,11 @@ export default function SellerVerification() {
     resolver: zodResolver(verificationSchema),
     defaultValues: {
       tradeLicenseUrl: '',
+      tinBinUrl: '',
       nidUrl: '',
       businessProofUrl: '',
+      businessAddress: '',
+      companyLogoUrl: '',
     },
   });
 
@@ -194,6 +200,38 @@ export default function SellerVerification() {
 
                   <FormField
                     control={form.control}
+                    name="tinBinUrl"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel data-testid="label-tin-bin">
+                          {t.verification.tinBin}
+                        </FormLabel>
+                        <FormControl>
+                          <div className="flex items-center gap-2">
+                            <Input
+                              {...field}
+                              placeholder={t.verification.tinBinPlaceholder}
+                              data-testid="input-tin-bin"
+                              disabled={isSubmitted && verificationStatus === 'pending'}
+                            />
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="icon"
+                              disabled={isSubmitted && verificationStatus === 'pending'}
+                              data-testid="button-upload-tin-bin"
+                            >
+                              <Upload className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
                     name="nidUrl"
                     render={({ field }) => (
                       <FormItem>
@@ -246,6 +284,59 @@ export default function SellerVerification() {
                               size="icon"
                               disabled={isSubmitted && verificationStatus === 'pending'}
                               data-testid="button-upload-business-proof"
+                            >
+                              <Upload className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="businessAddress"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel data-testid="label-business-address">
+                          {t.verification.businessAddress}
+                        </FormLabel>
+                        <FormControl>
+                          <Input
+                            {...field}
+                            placeholder={t.verification.businessAddressPlaceholder}
+                            data-testid="input-business-address"
+                            disabled={isSubmitted && verificationStatus === 'pending'}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="companyLogoUrl"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel data-testid="label-company-logo">
+                          {t.verification.companyLogo}
+                        </FormLabel>
+                        <FormControl>
+                          <div className="flex items-center gap-2">
+                            <Input
+                              {...field}
+                              placeholder={t.verification.companyLogoPlaceholder}
+                              data-testid="input-company-logo"
+                              disabled={isSubmitted && verificationStatus === 'pending'}
+                            />
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="icon"
+                              disabled={isSubmitted && verificationStatus === 'pending'}
+                              data-testid="button-upload-company-logo"
                             >
                               <Upload className="h-4 w-4" />
                             </Button>

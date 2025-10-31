@@ -9,7 +9,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
-import { FileText, Package, Star, Shield, Send } from 'lucide-react';
+import { FileText, Package, Star, Shield, Send, AlertCircle } from 'lucide-react';
+import { Link } from 'wouter';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { apiRequest, queryClient } from '@/lib/queryClient';
@@ -102,6 +103,65 @@ export default function SellerDashboard() {
               <p className="text-muted-foreground">Welcome back, {user?.company}</p>
             </div>
           </div>
+
+          {user?.verificationStatus === 'unsubmitted' && (
+            <Card className="p-6 mb-6 border-l-4 border-l-chart-2" data-testid="verification-banner">
+              <div className="flex items-start gap-4">
+                <div className="rounded-full bg-chart-2/10 p-3">
+                  <AlertCircle className="h-6 w-6 text-chart-2" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="text-lg font-semibold mb-2">Your account is not verified</h3>
+                  <p className="text-muted-foreground mb-4">
+                    Upload your KYC documents to become a verified seller and unlock premium benefits including the blue verification badge.
+                  </p>
+                  <Link href="/seller/verification">
+                    <Button data-testid="button-verify-now">
+                      <Shield className="h-4 w-4 mr-2" />
+                      Verify Now
+                    </Button>
+                  </Link>
+                </div>
+              </div>
+            </Card>
+          )}
+
+          {user?.verificationStatus === 'pending' && (
+            <Card className="p-6 mb-6 border-l-4 border-l-primary" data-testid="verification-pending-banner">
+              <div className="flex items-start gap-4">
+                <div className="rounded-full bg-primary/10 p-3">
+                  <Shield className="h-6 w-6 text-primary" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="text-lg font-semibold mb-2">Verification Pending</h3>
+                  <p className="text-muted-foreground">
+                    Your verification documents are under review. Our team will get back to you within 2-3 business days.
+                  </p>
+                </div>
+              </div>
+            </Card>
+          )}
+
+          {user?.verificationStatus === 'rejected' && (
+            <Card className="p-6 mb-6 border-l-4 border-l-destructive" data-testid="verification-rejected-banner">
+              <div className="flex items-start gap-4">
+                <div className="rounded-full bg-destructive/10 p-3">
+                  <AlertCircle className="h-6 w-6 text-destructive" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="text-lg font-semibold mb-2">Verification Rejected</h3>
+                  <p className="text-muted-foreground mb-4">
+                    Your verification was rejected. Please resubmit with correct documents or contact support for assistance.
+                  </p>
+                  <Link href="/seller/verification">
+                    <Button variant="destructive" data-testid="button-resubmit">
+                      Resubmit Documents
+                    </Button>
+                  </Link>
+                </div>
+              </div>
+            </Card>
+          )}
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
             {stats.map((stat, index) => (

@@ -24,7 +24,7 @@ export interface IStorage {
   createUser(user: InsertUser): Promise<User>;
   getAllUsers(): Promise<User[]>;
   updateUserVerification(id: string, isVerified: boolean): Promise<User | undefined>;
-  submitVerification(id: string, documents: { tradeLicenseUrl: string; nidUrl: string; businessProofUrl: string }): Promise<User | undefined>;
+  submitVerification(id: string, documents: { tradeLicenseUrl: string; tinBinUrl?: string; nidUrl: string; businessProofUrl: string; businessAddress?: string; companyLogoUrl?: string }): Promise<User | undefined>;
   updateVerificationStatus(id: string, status: string, isVerified: boolean): Promise<User | undefined>;
   getPendingSellers(): Promise<User[]>;
 
@@ -84,13 +84,16 @@ export class DbStorage implements IStorage {
     return result[0];
   }
 
-  async submitVerification(id: string, documents: { tradeLicenseUrl: string; nidUrl: string; businessProofUrl: string }): Promise<User | undefined> {
+  async submitVerification(id: string, documents: { tradeLicenseUrl: string; tinBinUrl?: string; nidUrl: string; businessProofUrl: string; businessAddress?: string; companyLogoUrl?: string }): Promise<User | undefined> {
     const result = await db
       .update(users)
       .set({
         tradeLicenseUrl: documents.tradeLicenseUrl,
+        tinBinUrl: documents.tinBinUrl,
         nidUrl: documents.nidUrl,
         businessProofUrl: documents.businessProofUrl,
+        businessAddress: documents.businessAddress,
+        companyLogoUrl: documents.companyLogoUrl,
         verificationStatus: 'pending',
         verificationSubmittedAt: new Date(),
       })

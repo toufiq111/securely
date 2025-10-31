@@ -3,7 +3,7 @@ import Footer from '@/components/Footer';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Users, TrendingUp, FileText, CheckCircle } from 'lucide-react';
+import { Users, TrendingUp, FileText, CheckCircle, Check, X, ExternalLink, Clock } from 'lucide-react';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { apiRequest, queryClient } from '@/lib/queryClient';
 import { useToast } from '@/hooks/use-toast';
@@ -24,6 +24,10 @@ export default function AdminDashboard() {
     queryKey: ['/api/quotations'],
   });
 
+  const { data: pendingSellers } = useQuery<User[]>({
+    queryKey: ['/api/verification/pending'],
+  });
+
   const toggleVerificationMutation = useMutation({
     mutationFn: async ({ userId, isVerified }: { userId: string; isVerified: boolean }) => {
       const response = await apiRequest('PATCH', `/api/users/${userId}/verify`, { isVerified });
@@ -32,6 +36,21 @@ export default function AdminDashboard() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/users'] });
       toast({ title: 'User verification updated!' });
+    },
+  });
+
+  const reviewVerificationMutation = useMutation({
+    mutationFn: async ({ userId, status, isVerified }: { userId: string; status: string; isVerified: boolean }) => {
+      const response = await apiRequest('POST', '/api/verification/review', { userId, status, isVerified });
+      return await response.json();
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['/api/users'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/verification/pending'] });
+      toast({ 
+        title: variables.status === 'verified' ? 'Seller Verified!' : 'Verification Rejected',
+        description: variables.status === 'verified' ? 'The seller can now appear with a verified badge.' : 'The seller has been notified.',
+      });
     },
   });
 
@@ -67,55 +86,140 @@ export default function AdminDashboard() {
             ))}
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <Card className="p-6">
-              <h2 className="text-xl font-bold mb-4">Seller Verification Management</h2>
-              <div className="space-y-4">
-                {sellers.length > 0 ? (
-                  sellers.map((seller) => (
-                    <Card key={seller.id} className="p-4" data-testid={`seller-${seller.id}`}>
-                      <div className="flex items-center justify-between">
+          <Card className="p-6 mb-6">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-xl font-bold">Seller Verification Queue</h2>
+              <Badge variant="secondary" className="gap-1">
+                <Clock className="h-3 w-3" />
+                {pendingSellers?.length || 0} Pending
+              </Badge>
+            </div>
+            <div className="space-y-4">
+              {pendingSellers && pendingSellers.length > 0 ? (
+                pendingSellers.map((seller) => (
+                  <Card key={seller.id} className="p-6" data-testid={`pending-seller-${seller.id}`}>
+                    <div className="space-y-4">
+                      <div className="flex items-start justify-between">
                         <div>
-                          <h3 className="font-semibold">{seller.company}</h3>
+                          <h3 className="font-bold text-lg">{seller.company}</h3>
                           <p className="text-sm text-muted-foreground">{seller.email}</p>
-                          <p className="text-xs text-muted-foreground mt-1">Contact: {seller.name}</p>
+                          <p className="text-sm text-muted-foreground">Contact: {seller.name}</p>
+                          {seller.verificationSubmittedAt && (
+                            <p className="text-xs text-muted-foreground mt-1">
+                              Submitted: {new Date(seller.verificationSubmittedAt).toLocaleDateString()}
+                            </p>
+                          )}
                         </div>
-                        <div className="flex items-center gap-2">
-                          {seller.isVerified ? (
-                            <>
-                              <Badge variant="outline" className="bg-green-100 text-green-800">Verified</Badge>
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => toggleVerificationMutation.mutate({ userId: seller.id, isVerified: false })}
-                                disabled={toggleVerificationMutation.isPending}
-                                data-testid={`button-unverify-${seller.id}`}
-                              >
-                                Revoke
-                              </Button>
-                            </>
-                          ) : (
-                            <>
-                              <Badge variant="outline" className="bg-yellow-100 text-yellow-800">Pending</Badge>
-                              <Button
-                                size="sm"
-                                onClick={() => toggleVerificationMutation.mutate({ userId: seller.id, isVerified: true })}
-                                disabled={toggleVerificationMutation.isPending}
-                                data-testid={`button-verify-${seller.id}`}
-                              >
-                                Verify
-                              </Button>
-                            </>
+                        <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/30">
+                          Pending Review
+                        </Badge>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 border-t pt-4">
+                        <div className="space-y-2">
+                          <p className="text-sm font-medium">Submitted Documents:</p>
+                          {seller.tradeLicenseUrl && (
+                            <a
+                              href={seller.tradeLicenseUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="flex items-center gap-2 text-sm text-chart-1 hover:underline"
+                              data-testid={`link-trade-license-${seller.id}`}
+                            >
+                              <ExternalLink className="h-3 w-3" />
+                              Trade License
+                            </a>
+                          )}
+                          {seller.tinBinUrl && (
+                            <a
+                              href={seller.tinBinUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="flex items-center gap-2 text-sm text-chart-1 hover:underline"
+                              data-testid={`link-tin-bin-${seller.id}`}
+                            >
+                              <ExternalLink className="h-3 w-3" />
+                              TIN/BIN Certificate
+                            </a>
+                          )}
+                          {seller.nidUrl && (
+                            <a
+                              href={seller.nidUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="flex items-center gap-2 text-sm text-chart-1 hover:underline"
+                              data-testid={`link-nid-${seller.id}`}
+                            >
+                              <ExternalLink className="h-3 w-3" />
+                              National ID (NID)
+                            </a>
+                          )}
+                          {seller.businessProofUrl && (
+                            <a
+                              href={seller.businessProofUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="flex items-center gap-2 text-sm text-chart-1 hover:underline"
+                              data-testid={`link-business-proof-${seller.id}`}
+                            >
+                              <ExternalLink className="h-3 w-3" />
+                              Business Address Proof
+                            </a>
+                          )}
+                        </div>
+                        <div className="space-y-2">
+                          {seller.businessAddress && (
+                            <div>
+                              <p className="text-sm font-medium">Business Address:</p>
+                              <p className="text-sm text-muted-foreground">{seller.businessAddress}</p>
+                            </div>
+                          )}
+                          {seller.companyLogoUrl && (
+                            <a
+                              href={seller.companyLogoUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="flex items-center gap-2 text-sm text-chart-1 hover:underline"
+                              data-testid={`link-company-logo-${seller.id}`}
+                            >
+                              <ExternalLink className="h-3 w-3" />
+                              Company Logo
+                            </a>
                           )}
                         </div>
                       </div>
-                    </Card>
-                  ))
-                ) : (
-                  <p className="text-muted-foreground">No sellers registered yet.</p>
-                )}
-              </div>
-            </Card>
+
+                      <div className="flex justify-end gap-2 border-t pt-4">
+                        <Button
+                          variant="destructive"
+                          size="sm"
+                          onClick={() => reviewVerificationMutation.mutate({ userId: seller.id, status: 'rejected', isVerified: false })}
+                          disabled={reviewVerificationMutation.isPending}
+                          data-testid={`button-reject-${seller.id}`}
+                        >
+                          <X className="h-4 w-4 mr-1" />
+                          Reject
+                        </Button>
+                        <Button
+                          size="sm"
+                          onClick={() => reviewVerificationMutation.mutate({ userId: seller.id, status: 'verified', isVerified: true })}
+                          disabled={reviewVerificationMutation.isPending}
+                          data-testid={`button-approve-${seller.id}`}
+                        >
+                          <Check className="h-4 w-4 mr-1" />
+                          Approve
+                        </Button>
+                      </div>
+                    </div>
+                  </Card>
+                ))
+              ) : (
+                <p className="text-muted-foreground text-center py-8">No pending verification requests.</p>
+              )}
+            </div>
+          </Card>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 
             <Card className="p-6">
               <h2 className="text-xl font-bold mb-4">Recent RFQs</h2>

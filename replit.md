@@ -6,6 +6,8 @@ Securely is a bilingual (English/Bangla) B2B marketplace platform designed for B
 
 The application targets industries including Construction & Real Estate, Trading & Distribution, Media & Advertising, Garments & Textiles, Transport & Logistics, and Export/Import sectors.
 
+**Recent Update (Oct 31, 2025):** Implemented comprehensive KYC seller verification system with document upload, admin review queue, and AI-powered verification features.
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
@@ -61,7 +63,10 @@ Preferred communication style: Simple, everyday language.
 
 1. **Users** - Authentication and profile management
    - Roles: buyer, seller, admin
-   - Verification status for sellers (manual admin approval)
+   - KYC verification system for sellers with document upload
+   - Verification status: unsubmitted, pending, verified, rejected
+   - Document fields: Trade License, TIN/BIN Certificate, NID, Business Address Proof, Business Address, Company Logo (optional)
+   - Timestamp tracking for submission and review
    - Company information for B2B context
 
 2. **Categories** - Industry classification

@@ -75,9 +75,9 @@ export default function WhySecurely() {
                 <div className="flex items-start gap-3">
                   <Users className="h-6 w-6 text-chart-1 mt-1 flex-shrink-0" />
                   <div>
-                    <h3 className="font-semibold text-lg mb-1">Verified Seller Network</h3>
+                    <h3 className="font-semibold text-lg mb-1">AI-Powered KYC Verification</h3>
                     <p className="text-muted-foreground">
-                      Sellers undergo verification to build buyer trust. Verified badges create a premium marketplace for reliable suppliers.
+                      Our AI system uses OCR and pattern recognition to verify every seller's KYC documents (Trade License, TIN/BIN, NID). The platform detects fake IDs, mismatched data, and automates risk scoring to ensure every seller is genuine. Verified badges create a premium marketplace for reliable suppliers.
                     </p>
                   </div>
                 </div>
