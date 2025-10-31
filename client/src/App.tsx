@@ -19,12 +19,14 @@ import AdminDashboard from "@/pages/AdminDashboard";
 import Industries from "@/pages/Industries";
 import Marketplace from "@/pages/Marketplace";
 import WhySecurely from "@/pages/WhySecurely";
+import SupplierDirectory from "@/pages/SupplierDirectory";
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/marketplace" component={Marketplace} />
+      <Route path="/suppliers" component={SupplierDirectory} />
       <Route path="/why-securely" component={WhySecurely} />
       <Route path="/about" component={About} />
       <Route path="/how-it-works" component={HowItWorksPage} />

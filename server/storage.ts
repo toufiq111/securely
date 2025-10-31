@@ -47,6 +47,8 @@ export interface IStorage {
   getSupplier(id: string): Promise<Supplier | undefined>;
   getSuppliersByCategory(categoryId: string): Promise<Supplier[]>;
   createSupplier(supplier: InsertSupplier): Promise<Supplier>;
+  updateSupplier(id: string, supplier: Partial<InsertSupplier>): Promise<Supplier | undefined>;
+  deleteSupplier(id: string): Promise<void>;
   clearAllData(): Promise<void>;
 }
 
@@ -195,6 +197,19 @@ export class DbStorage implements IStorage {
   async createSupplier(insertSupplier: InsertSupplier): Promise<Supplier> {
     const result = await db.insert(suppliers).values(insertSupplier).returning();
     return result[0];
+  }
+
+  async updateSupplier(id: string, insertSupplier: Partial<InsertSupplier>): Promise<Supplier | undefined> {
+    const result = await db
+      .update(suppliers)
+      .set(insertSupplier)
+      .where(eq(suppliers.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async deleteSupplier(id: string): Promise<void> {
+    await db.delete(suppliers).where(eq(suppliers.id, id));
   }
 
   async clearAllData(): Promise<void> {

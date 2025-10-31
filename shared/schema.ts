@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, integer, timestamp, boolean } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, timestamp, boolean, real } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -53,10 +53,16 @@ export const quotations = pgTable("quotations", {
 export const suppliers = pgTable("suppliers", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   companyName: text("company_name").notNull(),
+  description: text("description"),
   categoryId: varchar("category_id").notNull().references(() => categories.id),
   location: text("location").notNull(),
   isVerified: boolean("is_verified").notNull().default(false),
   products: text("products").notNull(),
+  rating: real("rating").default(0),
+  completedOrders: integer("completed_orders").default(0),
+  specialization: text("specialization"),
+  yearsInBusiness: integer("years_in_business"),
+  logoUrl: text("logo_url"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
