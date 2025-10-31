@@ -1,0 +1,84 @@
+“Redesign Hero Section for Securely (Authentic Bangladeshi Fintech Look)”
+
+Redesign the hero section of the Securely homepage to look more authentic, impactful, and representative of Bangladesh’s B2B trade ecosystem.
+
+🔹 1️⃣ Hero Visual & Branding
+
+Replace the current Western corporate background image with an authentic Bangladeshi trade scene that represents Securely’s mission.
+
+Show two Bangladeshi professionals shaking hands in a real trade environment — such as a port, construction site, warehouse, or fabric industry floor.
+
+Background collage ideas:
+
+Chittagong Port (containers and ships)
+
+Garment workers with fabric rolls
+
+Construction cranes and logistics trucks
+
+Market goods like steel, cement, sugar, wheat (subtly blurred)
+
+Add soft fintech-style digital overlays (lock, shield, handshake, taka symbol) for a tech-trust vibe.
+
+Use a semi-transparent white overlay to make text and logo stand out.
+
+Keep overall tone clean, modern, trustworthy, and Bangladesh-centric.
+
+🔹 2️⃣ Logo Visibility & Position
+
+Place the Securely logo (provided PNG with transparent background) prominently in the center above the tagline.
+
+Add a white circular background behind the logo for clarity and brand recall.
+
+Set logo size to be visibly large on desktop but auto-scaling on mobile.
+
+Maintain brand colors:
+
+Deep navy #003267
+
+Teal #009596
+
+🔹 3️⃣ Tagline Layout
+
+Headline: “Where Every Payment Feels Safe.” (bold, centered)
+
+Sub-headline:
+
+“Bangladesh’s B2B payment assurance platform for construction, trading, media, garments, logistics, and export/import.”
+
+Below the sub-headline, add two buttons side-by-side:
+
+Primary: Post Requirement (deep navy button)
+
+Secondary: Become a Verified Seller (teal outlined button)
+
+🔹 4️⃣ Hero Animation (Optional Enhancement)
+
+Add a subtle 8-10 second fade/pan animation cycling through different Bangladeshi industry visuals — construction, garments, trading, logistics — while keeping logo and text static.
+
+Each fade transition should use the Securely color palette for smooth blending.
+
+Keep animation lightweight for web speed.
+
+🔹 5️⃣ Mobile Responsiveness
+
+Ensure the hero section looks perfect on mobile screens.
+
+Logo auto-scales.
+
+Buttons stack vertically (centered).
+
+Text remains readable without overlap.
+
+🔹 6️⃣ Content & Impression
+
+Make it visually clear that Securely = trust + trade + technology.
+
+The first impression should feel like a Bangladeshi fintech unicorn in the making.
+
+Include a faint line at the bottom of the hero section saying:
+
+“Trusted by 500+ verified businesses across Dhaka, Chittagong, and Narayanganj.”
+
+✅ Final Goal:
+A hero section that’s visually powerful, brand-consistent, Bangladesh-centric, and investor-ready — highlighting trust, technology, and B2B trade identity.
