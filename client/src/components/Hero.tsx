@@ -29,13 +29,14 @@ export default function Hero() {
       {heroImages.map((image, index) => (
         <div
           key={index}
-          className={`absolute inset-0 transition-opacity duration-2000 ${
+          className={`absolute inset-0 transition-opacity ${
             index === currentImageIndex ? 'opacity-100' : 'opacity-0'
           }`}
           style={{
             backgroundImage: `linear-gradient(rgba(0, 50, 103, 0.88) 0%, rgba(0, 50, 103, 0.65) 40%, rgba(0, 149, 150, 0.4) 100%), url(${image})`,
             backgroundSize: 'cover',
             backgroundPosition: 'center',
+            transitionDuration: '2000ms',
           }}
         />
       ))}
