@@ -13,6 +13,7 @@ import Contact from "@/pages/Contact";
 import Terms from "@/pages/Terms";
 import Privacy from "@/pages/Privacy";
 import Auth from "@/pages/Auth";
+import AdminLogin from "@/pages/AdminLogin";
 import BuyerDashboard from "@/pages/BuyerDashboard";
 import SellerDashboard from "@/pages/SellerDashboard";
 import AdminDashboard from "@/pages/AdminDashboard";
@@ -37,6 +38,7 @@ function Router() {
       <Route path="/privacy" component={Privacy} />
       <Route path="/login" component={Auth} />
       <Route path="/signup" component={Auth} />
+      <Route path="/admin/login" component={AdminLogin} />
       <Route path="/buyer/dashboard" component={BuyerDashboard} />
       <Route path="/seller/dashboard" component={SellerDashboard} />
       <Route path="/seller/verification" component={SellerVerification} />

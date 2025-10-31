@@ -1,0 +1,88 @@
+Prompt for Securely Backend & Admin Expansion
+
+Add the following features to the Securely full-stack app (https://securelybd.com
+):
+
+1️⃣ Admin Login Page
+
+Create a secure admin login page at /admin/login.
+
+Use email and password authentication (default admin:
+
+Email: admin@securelybd.com
+
+Password: admin123
+).
+
+After login → redirect to /admin/dashboard.
+
+2️⃣ Admin Dashboard
+
+Create /admin/dashboard with three sections:
+
+a. Seller Verification Queue
+
+List all sellers who submitted KYC documents.
+
+Columns: Seller Name, Company Name, Submission Date, Document Links (Trade License, TIN, NID, Address Proof), and Status.
+
+Buttons:
+✅ Approve (updates seller status → Verified Seller)
+❌ Reject (updates seller status → Rejected)
+
+b. Escrow Simulation
+
+Show escrow transactions summary:
+
+Buyer Name
+
+Seller Name
+
+RFQ Title
+
+Amount Held (BDT)
+
+Status: “Held” / “Released” / “Disputed”
+
+Allow admin to manually change escrow status (simulate payment release).
+
+Add total escrow balance summary on top.
+
+c. AI Trust Scoring (Simulated)
+
+Each verified seller should have a Trust Score (0–100) based on mock parameters:
+
+Document Completeness (20%)
+
+On-time Deliveries (30%)
+
+Quote Accuracy (20%)
+
+Buyer Ratings (30%)
+
+Show “AI Trust Engine” box on dashboard with random but realistic trust scores (e.g., 72, 84, 91).
+
+Include a tooltip: “AI engine evaluates seller reliability, fraud risk, and transaction consistency.”
+
+3️⃣ Seller Dashboard Update
+
+If seller not verified → show banner:
+⚠️ “Your account is not verified. Upload KYC documents to become a verified seller.”
+
+Add “Verify Now” button linking to /verify.
+
+Once submitted → show “Verification Pending” message.
+
+When admin approves → automatically display “✅ Verified Seller” badge.
+
+4️⃣ Buyer Escrow Simulation
+
+When a buyer accepts a quotation:
+
+Show a simulated escrow holding screen:
+“৳ [Amount] has been held securely by Securely until delivery confirmation.”
+
+Add mock “Release Payment” and “Raise Dispute” buttons.
+
+Dispute redirects to contact page with auto-filled form:
+“Escrow dispute for RFQ #[RFQ ID].”

@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertUserSchema, insertRfqSchema, insertQuotationSchema, insertSupplierSchema } from "@shared/schema";
+import { insertUserSchema, insertRfqSchema, insertQuotationSchema, insertSupplierSchema, insertEscrowTransactionSchema } from "@shared/schema";
 import bcrypt from "bcrypt";
 import { z } from "zod";
 
@@ -376,6 +376,88 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       await storage.deleteSupplier(req.params.id);
       res.status(204).send();
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Escrow transaction routes
+  app.get("/api/escrow", async (req, res) => {
+    try {
+      const { rfqId } = req.query;
+      
+      if (rfqId) {
+        const transaction = await storage.getEscrowByRfq(rfqId as string);
+        return res.json(transaction);
+      }
+      
+      const transactions = await storage.getAllEscrowTransactions();
+      res.json(transactions);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/escrow/:id", async (req, res) => {
+    try {
+      const transaction = await storage.getEscrowTransaction(req.params.id);
+      if (!transaction) {
+        return res.status(404).json({ message: "Escrow transaction not found" });
+      }
+      res.json(transaction);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/escrow", async (req, res) => {
+    try {
+      const escrowData = insertEscrowTransactionSchema.parse(req.body);
+      const transaction = await storage.createEscrowTransaction(escrowData);
+      res.json(transaction);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.patch("/api/escrow/:id/status", async (req, res) => {
+    try {
+      const { status } = req.body;
+      
+      // Validate status is one of the allowed enum values
+      const validStatuses = ['held', 'released', 'disputed'];
+      if (!validStatuses.includes(status)) {
+        return res.status(400).json({ message: `Invalid status. Must be one of: ${validStatuses.join(', ')}` });
+      }
+      
+      const transaction = await storage.updateEscrowStatus(req.params.id, status);
+      if (!transaction) {
+        return res.status(404).json({ message: "Escrow transaction not found" });
+      }
+      res.json(transaction);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Trust score route - TODO: Add proper session-based admin authentication middleware
+  app.patch("/api/users/:id/trust-score", async (req, res) => {
+    try {
+      const { trustScore } = req.body;
+      
+      // Basic validation of trust score range
+      if (typeof trustScore !== 'number' || trustScore < 0 || trustScore > 100) {
+        return res.status(400).json({ message: "Trust score must be a number between 0 and 100" });
+      }
+      
+      // TODO: Verify admin role from session once authentication middleware is implemented
+      // Current limitation: No session-based authentication middleware exists yet
+      
+      const user = await storage.updateUserTrustScore(req.params.id, trustScore);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      res.json(user);
     } catch (error: any) {
       res.status(500).json({ message: error.message });
     }

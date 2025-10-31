@@ -20,6 +20,7 @@ export const users = pgTable("users", {
   companyLogoUrl: text("company_logo_url"),
   verificationSubmittedAt: timestamp("verification_submitted_at"),
   verificationReviewedAt: timestamp("verification_reviewed_at"),
+  trustScore: integer("trust_score"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
@@ -75,6 +76,17 @@ export const suppliers = pgTable("suppliers", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
+export const escrowTransactions = pgTable("escrow_transactions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  rfqId: varchar("rfq_id").notNull().references(() => rfqs.id),
+  buyerId: varchar("buyer_id").notNull().references(() => users.id),
+  sellerId: varchar("seller_id").notNull().references(() => users.id),
+  amount: text("amount").notNull(),
+  status: text("status").notNull().default('held'),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  releasedAt: timestamp("released_at"),
+});
+
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
   createdAt: true,
@@ -104,6 +116,13 @@ export const insertSupplierSchema = createInsertSchema(suppliers).omit({
   createdAt: true,
 });
 
+export const insertEscrowTransactionSchema = createInsertSchema(escrowTransactions).omit({
+  id: true,
+  createdAt: true,
+  status: true,
+  releasedAt: true,
+});
+
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type Category = typeof categories.$inferSelect;
@@ -114,3 +133,5 @@ export type Quotation = typeof quotations.$inferSelect;
 export type InsertQuotation = z.infer<typeof insertQuotationSchema>;
 export type Supplier = typeof suppliers.$inferSelect;
 export type InsertSupplier = z.infer<typeof insertSupplierSchema>;
+export type EscrowTransaction = typeof escrowTransactions.$inferSelect;
+export type InsertEscrowTransaction = z.infer<typeof insertEscrowTransactionSchema>;

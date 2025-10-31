@@ -9,11 +9,14 @@ import {
   type InsertQuotation,
   type Supplier,
   type InsertSupplier,
+  type EscrowTransaction,
+  type InsertEscrowTransaction,
   users,
   categories,
   rfqs,
   quotations,
   suppliers,
+  escrowTransactions,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, desc } from "drizzle-orm";
@@ -52,6 +55,14 @@ export interface IStorage {
   createSupplier(supplier: InsertSupplier): Promise<Supplier>;
   updateSupplier(id: string, supplier: Partial<InsertSupplier>): Promise<Supplier | undefined>;
   deleteSupplier(id: string): Promise<void>;
+
+  createEscrowTransaction(transaction: InsertEscrowTransaction): Promise<EscrowTransaction>;
+  getAllEscrowTransactions(): Promise<EscrowTransaction[]>;
+  getEscrowTransaction(id: string): Promise<EscrowTransaction | undefined>;
+  getEscrowByRfq(rfqId: string): Promise<EscrowTransaction | undefined>;
+  updateEscrowStatus(id: string, status: string): Promise<EscrowTransaction | undefined>;
+  updateUserTrustScore(id: string, trustScore: number): Promise<User | undefined>;
+
   clearAllData(): Promise<void>;
 }
 
@@ -254,8 +265,49 @@ export class DbStorage implements IStorage {
     await db.delete(suppliers).where(eq(suppliers.id, id));
   }
 
+  async createEscrowTransaction(transaction: InsertEscrowTransaction): Promise<EscrowTransaction> {
+    const result = await db.insert(escrowTransactions).values(transaction).returning();
+    return result[0];
+  }
+
+  async getAllEscrowTransactions(): Promise<EscrowTransaction[]> {
+    return await db.select().from(escrowTransactions).orderBy(desc(escrowTransactions.createdAt));
+  }
+
+  async getEscrowTransaction(id: string): Promise<EscrowTransaction | undefined> {
+    const result = await db.select().from(escrowTransactions).where(eq(escrowTransactions.id, id));
+    return result[0];
+  }
+
+  async getEscrowByRfq(rfqId: string): Promise<EscrowTransaction | undefined> {
+    const result = await db.select().from(escrowTransactions).where(eq(escrowTransactions.rfqId, rfqId));
+    return result[0];
+  }
+
+  async updateEscrowStatus(id: string, status: string): Promise<EscrowTransaction | undefined> {
+    const result = await db
+      .update(escrowTransactions)
+      .set({ 
+        status,
+        releasedAt: status === 'released' ? new Date() : undefined
+      })
+      .where(eq(escrowTransactions.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async updateUserTrustScore(id: string, trustScore: number): Promise<User | undefined> {
+    const result = await db
+      .update(users)
+      .set({ trustScore })
+      .where(eq(users.id, id))
+      .returning();
+    return result[0];
+  }
+
   async clearAllData(): Promise<void> {
     // Delete in order to respect foreign key constraints
+    await db.delete(escrowTransactions);
     await db.delete(quotations);
     await db.delete(rfqs);
     await db.delete(suppliers);

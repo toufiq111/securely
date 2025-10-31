@@ -44,7 +44,7 @@ export default function BuyerDashboard() {
   const { toast } = useToast();
   const [showNewRFQ, setShowNewRFQ] = useState(false);
   const [selectedRfq, setSelectedRfq] = useState<string | null>(null);
-  const [awardingQuote, setAwardingQuote] = useState<{ rfqId: string; quotationId: string; sellerId: string; sellerName?: string } | null>(null);
+  const [awardingQuote, setAwardingQuote] = useState<{ rfqId: string; quotationId: string; sellerId: string; sellerName?: string; amount: string } | null>(null);
 
   const { data: categories } = useQuery<Category[]>({
     queryKey: ['/api/categories'],
@@ -87,15 +87,28 @@ export default function BuyerDashboard() {
   });
 
   const awardQuotationMutation = useMutation({
-    mutationFn: async ({ rfqId, quotationId, sellerId }: any) => {
+    mutationFn: async ({ rfqId, quotationId, sellerId, amount }: any) => {
+      // CRITICAL: Create escrow transaction FIRST to ensure funds are held before awarding
+      await apiRequest('POST', '/api/escrow', {
+        rfqId,
+        buyerId: user?.id,
+        sellerId,
+        amount,
+      });
+      
+      // Only update RFQ and quotation status after escrow is successfully created
       await apiRequest('PATCH', `/api/rfqs/${rfqId}/status`, { status: 'awarded', awardedSellerId: sellerId });
       await apiRequest('PATCH', `/api/quotations/${quotationId}/status`, { status: 'accepted' });
     },
-    onSuccess: () => {
+    onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['/api/rfqs', 'buyer', user?.id] });
       queryClient.invalidateQueries({ queryKey: ['/api/rfqs'] });
       queryClient.invalidateQueries({ queryKey: ['/api/quotations'] });
-      toast({ title: 'Quotation Awarded!' });
+      queryClient.invalidateQueries({ queryKey: ['/api/escrow'] });
+      toast({ 
+        title: 'Quotation Awarded!',
+        description: `৳ ${variables.amount} has been held securely in escrow until delivery confirmation.`
+      });
     },
   });
 
@@ -280,6 +293,7 @@ export default function BuyerDashboard() {
                               quotationId: quote.id,
                               sellerId: quote.sellerId,
                               sellerName: seller?.company,
+                              amount: quote.price,
                             })}
                             disabled={awardQuotationMutation.isPending}
                             data-testid={`button-award-${quote.id}`}
@@ -298,10 +312,13 @@ export default function BuyerDashboard() {
           <AlertDialog open={!!awardingQuote} onOpenChange={(open) => !open && setAwardingQuote(null)}>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>Award Quotation</AlertDialogTitle>
+                <AlertDialogTitle>Award Quotation & Hold Escrow</AlertDialogTitle>
                 <AlertDialogDescription>
-                  Are you sure you want to award this seller <strong>{awardingQuote?.sellerName}</strong>? 
-                  This action will mark the RFQ as awarded and notify the seller.
+                  Are you sure you want to award this seller <strong>{awardingQuote?.sellerName}</strong>?
+                  <div className="mt-3 p-3 bg-primary/5 rounded border border-primary/20">
+                    <p className="text-sm font-medium text-foreground">৳ {awardingQuote?.amount} will be held securely by Securely until delivery confirmation.</p>
+                  </div>
+                  The payment will be released to the seller once you confirm successful delivery.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>

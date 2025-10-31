@@ -6,7 +6,14 @@ Securely is a bilingual (English/Bangla) B2B marketplace platform designed for B
 
 The application targets industries including Construction & Real Estate, Trading & Distribution, Media & Advertising, Garments & Textiles, Transport & Logistics, and Export/Import sectors.
 
-**Recent Update (Oct 31, 2025):** Implemented comprehensive KYC seller verification system with document upload, admin review queue, and AI-powered verification features.
+**Recent Updates:**
+- **Oct 31, 2025 (Evening):** Implemented escrow simulation and AI trust scoring system for investor demo:
+  - Added escrow_transactions table with status tracking (held, released, disputed)
+  - AdminDashboard now features escrow management section and AI Trust Scoring visualization
+  - Buyer award flow automatically creates escrow transactions (funds held before award)
+  - Trust score field added to users table with simulated AI scoring (65-95 range)
+  - **Known Security Limitation:** Trust score endpoint requires admin authentication (TODO: implement session-based auth middleware)
+- **Oct 31, 2025 (Morning):** Implemented comprehensive KYC seller verification system with document upload, admin review queue, and AI-powered verification features.
 
 ## User Preferences
 
@@ -82,14 +89,20 @@ Preferred communication style: Simple, everyday language.
    - Bilingual naming (English/Bangla)
    - Icon-based visual identification
 
-3. **RFQs (Requests for Quotation)** - Buyer requirements
+3. **EscrowTransactions** - Payment holding simulation
+   - Links RFQ, buyer, and seller
+   - Amount tracking with status: held → released/disputed
+   - Admin-controlled release mechanism
+   - Timestamp tracking for transaction lifecycle
+
+4. **RFQs (Requests for Quotation)** - Buyer requirements
    - Product/service specifications
    - Budget and delivery requirements
    - Quotation deadline tracking
    - Status workflow: open → awarded → completed
    - Association with winning seller upon award
 
-4. **Quotations** - Seller bids
+5. **Quotations** - Seller bids
    - Price and delivery time proposals
    - Optional notes and attachments
    - Status tracking: pending → accepted/rejected
@@ -110,10 +123,15 @@ Preferred communication style: Simple, everyday language.
 - Password stripped from API responses for security
 
 **Authorization Model**
-- Role-based access: buyers post RFQs, sellers submit quotations, admins manage verifications
+- Role-based access: buyers post RFQs, sellers submit quotations, admins manage verifications and escrow
 - Route-level protection based on user roles
 - Dashboard views customized per role
-- Security limitation: Application lacks session-based authentication middleware. Verification endpoints have Zod validation and basic role checks with TODO comments noting this limitation. GET /api/users/:id endpoint currently accessible without proper authorization (architectural limitation).
+- **Critical Security Limitation:** Application lacks session-based authentication middleware:
+  - Verification endpoints have Zod validation and basic role checks with TODO comments
+  - Escrow status endpoints have enum validation but no auth checks
+  - Trust score PATCH endpoint has range validation (0-100) but NO authentication (critical vulnerability for production)
+  - GET /api/users/:id endpoint currently accessible without proper authorization
+  - **TODO:** Implement session-based authentication middleware before production deployment
 
 ### Application Flow
 
@@ -134,19 +152,25 @@ Preferred communication style: Simple, everyday language.
 6. Receive payment upon buyer confirmation (simulated)
 
 **Admin Journey**
-1. Access admin dashboard to view all users, RFQs, and quotations
-2. Toggle seller verification status (blue badge)
-3. Monitor platform activity and statistics
+1. Login via dedicated /admin/login page with dark-themed interface
+2. Access admin dashboard with comprehensive controls:
+   - Review and approve/reject seller KYC verification requests
+   - Monitor escrow transactions and release/dispute payments
+   - View AI trust scores for verified sellers (simulated 65-95 range with breakdown)
+   - Track all users, RFQs, and quotations
+3. Manage platform integrity through verification badges and escrow controls
 
 ### Simulation vs. Real Features
 
 **Currently Simulated**
-- Escrow payment holding (no actual payment integration)
+- Escrow payment holding (database-backed simulation with held/released/disputed states)
+- AI trust scoring algorithm (randomized scores 65-95 with component breakdown)
 - Transaction commission calculation (0.8%-2%)
-- Fund release upon delivery confirmation
-- Payment gateway integration
+- Payment gateway integration (no actual money movement)
 
 **Fully Functional**
+- Escrow transaction creation and status tracking
+- Admin escrow management (release/dispute actions)
 - User authentication and authorization
 - RFQ posting and management
 - Quotation submission and tracking
