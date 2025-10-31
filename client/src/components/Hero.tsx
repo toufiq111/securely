@@ -12,30 +12,24 @@ export default function Hero() {
       <div
         className="absolute inset-0 z-0"
         style={{
-          backgroundImage: `linear-gradient(rgba(0, 50, 103, 0.85), rgba(0, 149, 150, 0.75)), url(${heroImage})`,
+          backgroundImage: `linear-gradient(rgba(0, 50, 103, 0.75), rgba(0, 149, 150, 0.65)), url(${heroImage})`,
           backgroundSize: 'cover',
           backgroundPosition: 'center',
         }}
       />
 
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 text-center">
-        <div className="mb-8">
-          <img src="/logo.png" alt="Securely" className="h-32 w-auto mx-auto mb-4 drop-shadow-2xl" />
-        </div>
-        <h1 className="text-4xl md:text-6xl font-bold text-white mb-6 font-[Poppins]">
-          {t.hero.headline}
-        </h1>
-        <p className="text-2xl md:text-3xl text-white mb-8 max-w-3xl mx-auto font-[Poppins] font-semibold">
+      <div className="relative z-10 max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 py-24 text-center">
+        <h1 className="text-5xl md:text-7xl font-bold text-white mb-6 font-[Poppins]">
           Where Every Payment Feels Safe
-        </p>
-        <p className="text-lg md:text-xl text-white/90 mb-8 max-w-3xl mx-auto">
-          {t.hero.subheadline}
-        </p>
+        </h1>
+        <h2 className="text-xl md:text-2xl text-white/95 mb-8 max-w-4xl mx-auto font-[Poppins] leading-relaxed">
+          Bangladesh's B2B payment assurance platform for construction, trading, media, garments, logistics, and export/import
+        </h2>
 
-        <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
+        <div className="flex flex-col sm:flex-row gap-4 justify-center mb-8">
           <Link href="/signup?role=buyer">
             <Button size="lg" className="bg-primary hover:bg-primary/90 text-white px-8" data-testid="button-post-requirement">
-              {t.hero.postRequirement}
+              Post Requirement
             </Button>
           </Link>
           <Link href="/signup?role=seller">
@@ -45,16 +39,20 @@ export default function Hero() {
               className="border-white/30 text-white hover:bg-white/10 backdrop-blur-sm px-8"
               data-testid="button-become-seller"
             >
-              {t.hero.becomeSeller}
+              Become a Verified Seller
             </Button>
           </Link>
         </div>
 
+        <p className="text-sm text-white/80 mb-12 font-medium">
+          Trusted by suppliers in Dhaka, Chattogram & Narayanganj
+        </p>
+
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
           {[
-            { icon: Shield, text: t.hero.trustStats.businesses },
-            { icon: TrendingUp, text: t.hero.trustStats.secured },
-            { icon: CheckCircle, text: t.hero.trustStats.deals },
+            { icon: Shield, text: '500+ Verified Businesses' },
+            { icon: TrendingUp, text: '৳25Cr+ Secured' },
+            { icon: CheckCircle, text: '1,200+ Deals Completed' },
           ].map((stat, index) => (
             <div
               key={index}

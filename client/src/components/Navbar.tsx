@@ -14,6 +14,7 @@ export default function Navbar() {
   const navLinks = [
     { path: '/', label: t.nav.home },
     { path: '/marketplace', label: 'Marketplace' },
+    { path: '/why-securely', label: 'Why Securely' },
     { path: '/about', label: t.nav.about },
     { path: '/contact', label: t.nav.contact },
   ];
@@ -24,12 +25,12 @@ export default function Navbar() {
   };
 
   return (
-    <nav className="sticky top-0 z-50 bg-background/95 backdrop-blur-sm border-b">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
+    <nav className="sticky top-0 z-50 bg-white dark:bg-background border-b shadow-sm">
+      <div className="max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-18">
           <Link href="/">
             <div className="flex items-center space-x-2 hover-elevate active-elevate-2 px-2 py-1 rounded-md cursor-pointer" data-testid="link-home">
-              <img src="/logo.png" alt="Securely" className="h-10 w-auto" />
+              <img src="/logo.png" alt="Securely" className="h-14 w-auto" />
             </div>
           </Link>
 
