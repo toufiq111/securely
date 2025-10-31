@@ -7,14 +7,15 @@ Securely is a bilingual (English/Bangla) B2B marketplace platform designed for B
 The application targets industries including Construction & Real Estate, Trading & Distribution, Media & Advertising, Garments & Textiles, Transport & Logistics, and Export/Import sectors.
 
 **Recent Updates:**
-- **Oct 31, 2025 (Late Evening):** Redesigned hero section with authentic Bangladeshi trade imagery:
-  - Replaced Western corporate background with 3 authentic Bangladeshi trade images (business handshake, shipping port, construction site)
-  - Implemented smooth 8-second cycling animation with 2-second fade transitions between images
-  - Added fintech-style digital overlays (Shield, Lock, Handshake, Taka icons) for visual depth
-  - Enhanced logo presentation with white circular background and improved shadows
-  - Upgraded button styling with larger sizes and enhanced visual hierarchy
-  - Mobile-responsive design with auto-scaling logo and stacked buttons
-  - Trust indicator displays "Trusted by suppliers in Dhaka, Chattogram & Narayanganj"
+- **Oct 31, 2025 (Late Evening - Final):** Enhanced hero section with cinematic fintech animations:
+  - Expanded to 4 authentic Bangladeshi industry scenes: business handshake, Chittagong port, construction site, garment textile factory
+  - Implemented depth-of-field blur transitions (2px blur on inactive scenes, 0px on active for cinematic lens focus effect)
+  - Added floating animated fintech icons (Shield, Lock, Handshake, Taka) with subtle 8-12% opacity and smooth Y/X axis movement
+  - Integrated moving diagonal gradient overlay (15-second animation loop) for modern fintech feel
+  - Premium logo glow effect with multi-layered teal shadows (0 0 60px, 0 0 100px rgba teal)
+  - Interactive button hover animations with scale-up (105%) and enhanced shadow transitions
+  - Mobile-optimized: static first frame on screens <768px, performance-gated interval creation
+  - All animations use CSS keyframes and GPU-accelerated properties for smooth 60fps performance
 - **Oct 31, 2025 (Evening):** Implemented escrow simulation and AI trust scoring system for investor demo:
   - Added escrow_transactions table with status tracking (held, released, disputed)
   - AdminDashboard now features escrow management section and AI Trust Scoring visualization
