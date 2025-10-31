@@ -30,7 +30,7 @@ export default function Navbar() {
         <div className="flex items-center justify-between h-18">
           <Link href="/">
             <div className="flex items-center space-x-2 hover-elevate active-elevate-2 px-2 py-1 rounded-md cursor-pointer" data-testid="link-home">
-              <img src="/logo.png" alt="Securely" className="h-18 w-auto" />
+              <img src="/logo.png" alt="Securely" className="h-14 w-auto" />
             </div>
           </Link>
 
