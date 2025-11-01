@@ -227,11 +227,13 @@ interface MetricCardProps {
 }
 
 function MetricCard({ icon: Icon, prefix = "", value, suffix = "", label, isInView, delay }: MetricCardProps) {
-  const [count, setCount] = useState(0);
+  const [count, setCount] = useState(value);
+  const [hasAnimated, setHasAnimated] = useState(false);
 
   useEffect(() => {
-    if (!isInView) return;
+    if (!isInView || hasAnimated) return;
     
+    setHasAnimated(true);
     let start = 0;
     const end = value;
     const duration = 2000; // 2 seconds
@@ -248,7 +250,7 @@ function MetricCard({ icon: Icon, prefix = "", value, suffix = "", label, isInVi
     }, 16);
 
     return () => clearInterval(timer);
-  }, [isInView, value]);
+  }, [isInView, value, hasAnimated]);
 
   return (
     <motion.div

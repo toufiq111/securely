@@ -86,7 +86,12 @@ export default function AdminDashboard() {
       <Navbar />
       <main className="flex-1 bg-muted/30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <h1 className="text-3xl font-bold mb-8">Admin Dashboard</h1>
+          <div className="mb-8">
+            <h1 className="text-3xl font-bold mb-2">Admin Dashboard</h1>
+            <p className="text-muted-foreground text-lg">
+              Monitor verifications, escrow transactions & trust analytics in real time.
+            </p>
+          </div>
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
             {stats.map((stat, index) => (
@@ -314,7 +319,8 @@ export default function AdminDashboard() {
                   <TrendingUpIcon className="h-3 w-3" />
                   AI Trust Engine™
                 </p>
-                <p className="text-sm">Evaluates seller reliability, fraud risk, and transaction consistency using machine learning</p>
+                <p className="text-sm font-medium">AI Trust Engine™ analyzes seller reliability and risk patterns.</p>
+                <p className="text-xs text-muted-foreground mt-1">Evaluates fraud risk, transaction consistency, and delivery performance using machine learning.</p>
               </div>
               <div className="space-y-3 max-h-96 overflow-y-auto">
                 {sellers && sellers.filter(s => s.isVerified).length > 0 ? (
