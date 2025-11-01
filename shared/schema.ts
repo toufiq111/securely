@@ -9,6 +9,7 @@ export const users = pgTable("users", {
   password: text("password").notNull(),
   name: text("name").notNull(),
   company: text("company").notNull(),
+  phone: text("phone"),
   role: text("role").notNull(),
   isVerified: boolean("is_verified").notNull().default(false),
   verificationStatus: text("verification_status").notNull().default('unsubmitted'),

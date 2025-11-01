@@ -108,6 +108,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.patch("/api/users/:id", async (req, res) => {
+    try {
+      // Validate profile update data
+      const profileUpdateSchema = z.object({
+        name: z.string().min(1).optional(),
+        company: z.string().min(1).optional(),
+        phone: z.string().optional(),
+        businessAddress: z.string().optional(),
+        companyLogoUrl: z.string().optional(),
+      });
+
+      const validatedData = profileUpdateSchema.parse(req.body);
+      
+      // TODO: Proper session-based auth middleware needed to verify user owns this profile
+      const user = await storage.updateUserProfile(req.params.id, validatedData);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      // Remove password from response
+      const { password, ...safeUser } = user;
+      res.json(safeUser);
+    } catch (error: any) {
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ message: "Invalid request data", errors: error.errors });
+      }
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   // Verification routes
   // NOTE: These routes currently lack proper authentication middleware
   // TODO: Add session-based auth middleware to verify req.user before accessing these endpoints
