@@ -523,6 +523,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const validatedData = inviteSchema.parse(req.body);
       
+      // Enforce unverified user limit: max 1 active invite
+      const initiator = await storage.getUser(validatedData.initiatorId);
+      if (!initiator) {
+        return res.status(404).json({ message: "Initiator not found" });
+      }
+      
+      if (!initiator.isVerified) {
+        const existingInvites = await storage.getInvitesByInitiator(validatedData.initiatorId);
+        const activeInvites = existingInvites.filter(inv => inv.status !== 'accepted' && inv.status !== 'rejected' && inv.status !== 'expired');
+        
+        if (activeInvites.length >= 1) {
+          return res.status(403).json({ 
+            message: "Unverified users can only have 1 active invite. Please verify your account or wait for your current invite to be accepted." 
+          });
+        }
+      }
+      
       // Generate unique invite code (INV-#####) and link token
       const inviteCode = `INV-${generateInviteCode()}`;
       const linkToken = generateToken();
@@ -608,25 +625,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Receiver ID is required" });
       }
       
+      // Fetch invite first for contract terms generation
       const invite = await storage.getInvite(req.params.id);
       if (!invite) {
         return res.status(404).json({ message: "Invite not found" });
       }
       
-      // Check if invite has already been accepted
-      if (invite.status === 'accepted') {
-        return res.status(400).json({ message: "Invite has already been accepted" });
-      }
-      
-      // Check if invite has expired
-      if (invite.expiresAt && new Date(invite.expiresAt) < new Date()) {
-        return res.status(410).json({ message: "Invite has expired" });
-      }
-      
-      // Update invite status to accepted
-      const updatedInvite = await storage.updateInviteStatus(req.params.id, 'accepted', receiverId);
-      
-      // Auto-generate bilingual contract
+      // Auto-generate bilingual contract terms
       const contractTerms = `
 This agreement is made between ${invite.receiverName} (Seller) and the Buyer on ${new Date().toLocaleDateString()}.
 
@@ -651,40 +656,29 @@ The payment will be held in escrow until delivery confirmation.
 ডেলিভারি নিশ্চিত না হওয়া পর্যন্ত অর্থ এসক্রোতে রাখা হবে।
       `.trim();
       
-      const contract = await storage.createContract({
-        inviteId: invite.id,
-        buyerId: invite.initiatorType === 'buyer' ? invite.initiatorId : receiverId,
-        sellerId: invite.initiatorType === 'seller' ? invite.initiatorId : receiverId,
-        dealTitle: invite.dealTitle,
-        amount: invite.amount,
-        paymentCondition: invite.paymentCondition,
-        deliveryDate: invite.deliveryDate,
-        terms: contractTerms,
-        termsbn: contractTermsBn,
-      });
+      // Execute transactional acceptance - all steps succeed or fail together
+      const result = await storage.acceptInviteTransactional(
+        req.params.id,
+        receiverId,
+        contractTerms,
+        contractTermsBn
+      );
       
-      // Create escrow transaction (simulated)
-      const escrow = await storage.createEscrowTransaction({
-        inviteId: invite.id,
-        buyerId: contract.buyerId,
-        sellerId: contract.sellerId,
-        amount: invite.amount,
-      });
-      
-      // Create deal confirmation tracking
-      const confirmation = await storage.createDealConfirmation({
-        inviteId: invite.id,
-        contractId: contract.id,
-      });
-      
-      res.json({
-        invite: updatedInvite,
-        contract,
-        escrow,
-        confirmation,
-      });
+      res.json(result);
     } catch (error: any) {
-      res.status(400).json({ message: error.message });
+      // Transaction will auto-rollback on error
+      // Handle custom error types with proper HTTP status codes
+      if (error.name === "InviteAlreadyAcceptedError") {
+        return res.status(400).json({ message: error.message });
+      }
+      if (error.name === "InviteExpiredError") {
+        return res.status(410).json({ message: error.message });
+      }
+      // Handle other errors
+      if (error.message === "Invite not found") {
+        return res.status(404).json({ message: error.message });
+      }
+      res.status(500).json({ message: error.message || "An error occurred while accepting the invite" });
     }
   });
   

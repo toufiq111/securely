@@ -30,6 +30,21 @@ import {
 import { db } from "./db";
 import { eq, and, desc } from "drizzle-orm";
 
+// Custom error classes for structured error handling
+export class InviteAlreadyAcceptedError extends Error {
+  constructor(message = "Invite has already been accepted") {
+    super(message);
+    this.name = "InviteAlreadyAcceptedError";
+  }
+}
+
+export class InviteExpiredError extends Error {
+  constructor(message = "Invite has expired") {
+    super(message);
+    this.name = "InviteExpiredError";
+  }
+}
+
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
   getUserByEmail(email: string): Promise<User | undefined>;
@@ -82,6 +97,7 @@ export interface IStorage {
   getInvitesByInitiator(initiatorId: string): Promise<Invite[]>;
   getInvitesByReceiver(receiverId: string): Promise<Invite[]>;
   updateInviteStatus(id: string, status: string, receiverId?: string): Promise<Invite | undefined>;
+  acceptInviteTransactional(inviteId: string, receiverId: string, contractTerms: string, contractTermsBn: string): Promise<{ invite: Invite; contract: Contract; escrow: EscrowTransaction; confirmation: DealConfirmation }>;
   
   createContract(contract: InsertContract): Promise<Contract>;
   getContract(id: string): Promise<Contract | undefined>;
@@ -395,6 +411,86 @@ export class DbStorage implements IStorage {
       .where(eq(invites.id, id))
       .returning();
     return result[0];
+  }
+
+  async acceptInviteTransactional(
+    inviteId: string, 
+    receiverId: string, 
+    contractTerms: string, 
+    contractTermsBn: string
+  ): Promise<{ invite: Invite; contract: Contract; escrow: EscrowTransaction; confirmation: DealConfirmation }> {
+    return await db.transaction(async (tx) => {
+      // 1. Get and validate the invite
+      const inviteResult = await tx.select().from(invites).where(eq(invites.id, inviteId));
+      const invite = inviteResult[0];
+      
+      if (!invite) {
+        throw new Error("Invite not found");
+      }
+      
+      // Prevent duplicate acceptance - throw custom error for proper HTTP status
+      if (invite.status === 'accepted') {
+        throw new InviteAlreadyAcceptedError();
+      }
+      
+      // Check expiration - throw custom error for proper HTTP status (410)
+      if (invite.expiresAt && new Date(invite.expiresAt) < new Date()) {
+        throw new InviteExpiredError();
+      }
+      
+      // 2. Update invite status to accepted
+      const updatedInviteResult = await tx
+        .update(invites)
+        .set({ 
+          status: 'accepted', 
+          receiverId, 
+          acceptedAt: new Date() 
+        })
+        .where(eq(invites.id, inviteId))
+        .returning();
+      const updatedInvite = updatedInviteResult[0];
+      
+      // 3. Create contract
+      const contractResult = await tx
+        .insert(contracts)
+        .values({
+          inviteId: invite.id,
+          buyerId: invite.initiatorType === 'buyer' ? invite.initiatorId : receiverId,
+          sellerId: invite.initiatorType === 'seller' ? invite.initiatorId : receiverId,
+          dealTitle: invite.dealTitle,
+          amount: invite.amount,
+          paymentCondition: invite.paymentCondition,
+          deliveryDate: invite.deliveryDate,
+          terms: contractTerms,
+          termsbn: contractTermsBn,
+        })
+        .returning();
+      const contract = contractResult[0];
+      
+      // 4. Create escrow transaction
+      const escrowResult = await tx
+        .insert(escrowTransactions)
+        .values({
+          inviteId: invite.id,
+          buyerId: contract.buyerId,
+          sellerId: contract.sellerId,
+          amount: invite.amount,
+        })
+        .returning();
+      const escrow = escrowResult[0];
+      
+      // 5. Create deal confirmation tracking
+      const confirmationResult = await tx
+        .insert(dealConfirmations)
+        .values({
+          inviteId: invite.id,
+          contractId: contract.id,
+        })
+        .returning();
+      const confirmation = confirmationResult[0];
+      
+      return { invite: updatedInvite, contract, escrow, confirmation };
+    });
   }
 
   async createContract(contract: InsertContract): Promise<Contract> {
