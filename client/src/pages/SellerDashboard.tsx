@@ -9,13 +9,13 @@ import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
-import { FileText, Package, Star, Shield, Send, AlertCircle, UserCircle } from 'lucide-react';
+import { FileText, Package, Star, Shield, Send, AlertCircle, UserCircle, Mail, Check } from 'lucide-react';
 import { Link } from 'wouter';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { useState, useEffect } from 'react';
 import { apiRequest, queryClient } from '@/lib/queryClient';
 import { useToast } from '@/hooks/use-toast';
-import type { Rfq, Category, Quotation, User } from '@shared/schema';
+import type { Rfq, Category, Quotation, User, Invite } from '@shared/schema';
 
 export default function SellerDashboard() {
   const { user, refreshUser } = useAuth();
@@ -45,6 +45,15 @@ export default function SellerDashboard() {
 
   const { data: buyers } = useQuery<User[]>({
     queryKey: ['/api/users'],
+  });
+
+  const { data: invites } = useQuery<Invite[]>({
+    queryKey: ['/api/invites', 'seller', user?.email],
+    queryFn: async () => {
+      const response = await fetch(`/api/invites?sellerEmail=${user?.email}`);
+      return await response.json();
+    },
+    enabled: !!user?.email,
   });
 
   const submitQuotationMutation = useMutation({
@@ -187,6 +196,55 @@ export default function SellerDashboard() {
               </Card>
             ))}
           </div>
+
+          {invites && invites.filter(i => i.status === 'pending').length > 0 && (
+            <Card className="p-6 mb-6 border-l-4 border-l-chart-1">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-3">
+                  <div className="rounded-full bg-chart-1/10 p-2">
+                    <Mail className="h-5 w-5 text-chart-1" />
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-bold">Secure Payment Invites</h2>
+                    <p className="text-sm text-muted-foreground">
+                      You have {invites.filter(i => i.status === 'pending').length} pending invite(s)
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div className="space-y-3">
+                {invites.filter(i => i.status === 'pending').map((invite) => (
+                  <Card key={invite.id} className="p-4 hover-elevate" data-testid={`invite-${invite.id}`}>
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex-1">
+                        <h3 className="font-semibold text-lg mb-1">{invite.dealTitle}</h3>
+                        <p className="text-sm text-muted-foreground mb-2">
+                          From buyer • Invite Code: {invite.inviteCode}
+                        </p>
+                        <div className="flex items-center gap-4 text-sm mb-3">
+                          <span className="font-semibold text-chart-1 text-lg">৳ {invite.amount}</span>
+                          <span className="text-muted-foreground">
+                            Expires: {new Date(invite.expiresAt!).toLocaleDateString()}
+                          </span>
+                          {invite.deliveryDate && (
+                            <span>
+                              Delivery: {new Date(invite.deliveryDate!).toLocaleDateString()}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <Link href={`/invite/${invite.inviteCode}`}>
+                        <Button data-testid={`button-accept-invite-${invite.id}`}>
+                          <Check className="mr-2 h-4 w-4" />
+                          Accept Invite
+                        </Button>
+                      </Link>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            </Card>
+          )}
 
           <Card className="p-6 mb-6">
             <h2 className="text-xl font-bold mb-4">Available RFQs (Open for Bidding)</h2>

@@ -32,13 +32,13 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
-import { FileText, Package, CheckCircle2, Eye, Shield, UserCircle } from 'lucide-react';
+import { FileText, Package, CheckCircle2, Eye, Shield, UserCircle, Copy, X, Mail } from 'lucide-react';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { Link } from 'wouter';
 import { useState, useEffect } from 'react';
 import { apiRequest, queryClient } from '@/lib/queryClient';
 import { useToast } from '@/hooks/use-toast';
-import type { Rfq, Category, Quotation, User } from '@shared/schema';
+import type { Rfq, Category, Quotation, User, Invite } from '@shared/schema';
 
 export default function BuyerDashboard() {
   const { user, refreshUser } = useAuth();
@@ -76,6 +76,15 @@ export default function BuyerDashboard() {
 
   const { data: sellers } = useQuery<User[]>({
     queryKey: ['/api/users'],
+  });
+
+  const { data: invites } = useQuery<Invite[]>({
+    queryKey: ['/api/invites', 'buyer', user?.id],
+    queryFn: async () => {
+      const response = await fetch(`/api/invites?buyerId=${user?.id}`);
+      return await response.json();
+    },
+    enabled: !!user,
   });
 
   const createRfqMutation = useMutation({
@@ -116,6 +125,25 @@ export default function BuyerDashboard() {
       });
     },
   });
+
+  const cancelInviteMutation = useMutation({
+    mutationFn: async (inviteId: string) => {
+      await apiRequest('PATCH', `/api/invites/${inviteId}/status`, { status: 'cancelled' });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/invites', 'buyer', user?.id] });
+      toast({ title: 'Invite Cancelled' });
+    },
+  });
+
+  const copyInviteLink = (inviteCode: string) => {
+    const inviteLink = `${window.location.origin}/invite/${inviteCode}`;
+    navigator.clipboard.writeText(inviteLink);
+    toast({ 
+      title: 'Invite Link Copied!',
+      description: 'Share this link with your seller to start a secure payment.'
+    });
+  };
 
   const [rfqForm, setRfqForm] = useState({
     categoryId: '',
@@ -274,6 +302,88 @@ export default function BuyerDashboard() {
               </div>
             ) : (
               <p className="text-muted-foreground">No RFQs posted yet. Click "Post New RFQ" to get started!</p>
+            )}
+          </Card>
+
+          <Card className="p-6 mt-6">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-xl font-bold">Secure Payment Invites</h2>
+              <Badge variant="secondary">
+                {invites?.filter(i => i.status === 'pending').length || 0} Active
+              </Badge>
+            </div>
+            {invites && invites.length > 0 ? (
+              <div className="space-y-3">
+                {invites.map((invite) => (
+                  <Card key={invite.id} className="p-4 hover-elevate" data-testid={`invite-${invite.id}`}>
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-1">
+                          <h3 className="font-semibold">{invite.dealTitle}</h3>
+                          <Badge variant={
+                            invite.status === 'pending' ? 'default' : 
+                            invite.status === 'accepted' ? 'secondary' :
+                            'outline'
+                          } data-testid={`badge-invite-status-${invite.id}`}>
+                            {invite.status.toUpperCase()}
+                          </Badge>
+                        </div>
+                        <p className="text-sm text-muted-foreground mb-2">
+                          {invite.sellerEmail ? `Seller: ${invite.sellerEmail}` : `Code: ${invite.inviteCode}`}
+                        </p>
+                        <div className="flex items-center gap-4 text-sm">
+                          <span className="font-semibold text-chart-1">৳ {invite.amount}</span>
+                          <span className="text-muted-foreground">
+                            Expires: {new Date(invite.expiresAt).toLocaleDateString()}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {invite.status === 'pending' && (
+                          <>
+                            <Button 
+                              variant="outline" 
+                              size="sm" 
+                              onClick={() => copyInviteLink(invite.inviteCode)}
+                              data-testid={`button-copy-invite-${invite.id}`}
+                            >
+                              <Copy className="h-4 w-4" />
+                            </Button>
+                            <Button 
+                              variant="outline" 
+                              size="sm" 
+                              onClick={() => cancelInviteMutation.mutate(invite.id)}
+                              disabled={cancelInviteMutation.isPending}
+                              data-testid={`button-cancel-invite-${invite.id}`}
+                            >
+                              <X className="h-4 w-4" />
+                            </Button>
+                          </>
+                        )}
+                        {invite.status === 'accepted' && invite.contractId && (
+                          <Badge variant="secondary" className="gap-1 bg-chart-1/10 text-chart-1">
+                            <Shield className="h-3 w-3" />
+                            Escrow Active
+                          </Badge>
+                        )}
+                      </div>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-8">
+                <Mail className="h-12 w-12 mx-auto text-muted-foreground mb-3" />
+                <p className="text-muted-foreground mb-4">
+                  No secure payment invites yet. Start a new deal with trusted sellers.
+                </p>
+                <Link href="/buyer/secure-payment">
+                  <Button variant="outline" data-testid="button-start-first-invite">
+                    <Shield className="mr-2 h-4 w-4" />
+                    Send First Invite
+                  </Button>
+                </Link>
+              </div>
             )}
           </Card>
 
