@@ -4,13 +4,14 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { Shield, Lock, Handshake } from 'lucide-react';
 import { useState, useEffect } from 'react';
 
-import heroImage1 from '@assets/stock_images/bangladeshi_business_b5f55d09.jpg';
-import heroImage2 from '@assets/stock_images/shipping_port_contai_64645a29.jpg';
-import heroImage3 from '@assets/stock_images/construction_site_cr_36f517dd.jpg';
-import heroImage4 from '@assets/stock_images/garment_textile_fact_de3164b4.jpg';
+import portImage from '@assets/stock_images/shipping_port_contai_3d5c926f.jpg';
+import constructionImage from '@assets/stock_images/construction_site_cr_6f81f0d2.jpg';
+import garmentImage from '@assets/stock_images/textile_factory_garm_4b61d751.jpg';
+import businessImage from '@assets/stock_images/business_professiona_809a9e64.jpg';
+import logisticsImage from '@assets/stock_images/highway_trucks_logis_a5676db5.jpg';
 import securelyLogo from '@assets/c2dc975c-b901-4e77-8446-51520058c6c9_1761913011556.png';
 
-const heroImages = [heroImage1, heroImage2, heroImage3, heroImage4];
+const heroImages = [portImage, constructionImage, garmentImage, businessImage, logisticsImage];
 
 export default function Hero() {
   const { t } = useLanguage();
@@ -36,7 +37,7 @@ export default function Hero() {
 
     const interval = setInterval(() => {
       setCurrentImageIndex((prev) => (prev + 1) % heroImages.length);
-    }, 8000);
+    }, 7000);
 
     return () => {
       clearInterval(interval);
