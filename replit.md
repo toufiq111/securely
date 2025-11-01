@@ -7,8 +7,22 @@ Securely is a bilingual (English/Bangla) B2B marketplace platform designed for B
 The application targets industries including Construction & Real Estate, Trading & Distribution, Media & Advertising, Garments & Textiles, Transport & Logistics, and Export/Import sectors.
 
 **Recent Updates:**
-- **Oct 31, 2025 (Late Evening - Final):** Enhanced hero section with cinematic fintech animations:
-  - Expanded to 4 authentic Bangladeshi industry scenes: business handshake, Chittagong port, construction site, garment textile factory
+- **Nov 1, 2025:** Added investor-focused "Why Businesses Trust Securely" section and refreshed hero imagery:
+  - **InvestorSection Component:** Premium section showcasing AI verification, escrow protection, and trust scoring
+    - 3-step process flow with gradient backgrounds (teal/navy fintech aesthetic)
+    - Live metrics counters: 500+ Verified Businesses, ৳25 Crore+ Payments Secured, 1,200+ Successful Deals
+    - Animated payment flow visualization (Buyer → Escrow → Seller) with infinite looping gradient lines
+    - Comparison table: Traditional Market vs Securely across 4 key features
+    - Scroll-triggered animations using framer-motion with staggered delays
+    - Counter animations increment from 0 to target over 2 seconds on scroll into view
+  - **Hero Image Refresh:** Replaced stock images with 5 new industrial scenes:
+    - Shipping Port (container terminal with cranes - Chittagong atmosphere)
+    - Construction Site (urban development with skyline)
+    - Textile Factory (garment manufacturing floor - key Bangladesh export)
+    - Business Professionals (corporate payment meeting)
+    - Highway Logistics (cargo trucks convoy)
+    - Updated cycling timing from 8 to 7 seconds per scene
+- **Oct 31, 2025 (Late Evening):** Enhanced hero section with cinematic fintech animations:
   - Implemented depth-of-field blur transitions (2px blur on inactive scenes, 0px on active for cinematic lens focus effect)
   - Added floating animated fintech icons (Shield, Lock, Handshake, Taka) with subtle 8-12% opacity and smooth Y/X axis movement
   - Integrated moving diagonal gradient overlay (15-second animation loop) for modern fintech feel
