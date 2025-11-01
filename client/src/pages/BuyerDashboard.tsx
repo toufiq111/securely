@@ -35,17 +35,21 @@ import { Progress } from '@/components/ui/progress';
 import { FileText, Package, CheckCircle2, Eye, Shield, UserCircle } from 'lucide-react';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { Link } from 'wouter';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { apiRequest, queryClient } from '@/lib/queryClient';
 import { useToast } from '@/hooks/use-toast';
 import type { Rfq, Category, Quotation, User } from '@shared/schema';
 
 export default function BuyerDashboard() {
-  const { user } = useAuth();
+  const { user, refreshUser } = useAuth();
   const { toast } = useToast();
   const [showNewRFQ, setShowNewRFQ] = useState(false);
   const [selectedRfq, setSelectedRfq] = useState<string | null>(null);
   const [awardingQuote, setAwardingQuote] = useState<{ rfqId: string; quotationId: string; sellerId: string; sellerName?: string; amount: string } | null>(null);
+
+  useEffect(() => {
+    refreshUser();
+  }, []);
 
   const { data: categories } = useQuery<Category[]>({
     queryKey: ['/api/categories'],
