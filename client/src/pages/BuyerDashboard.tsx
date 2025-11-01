@@ -157,6 +157,12 @@ export default function BuyerDashboard() {
                   Update Profile
                 </Button>
               </Link>
+              <Link href="/buyer/secure-payment">
+                <Button variant="default" className="bg-secondary hover:bg-secondary/90" data-testid="button-start-secure-payment">
+                  <Shield className="mr-2 h-4 w-4" />
+                  Start Secure Payment
+                </Button>
+              </Link>
               <Dialog open={showNewRFQ} onOpenChange={setShowNewRFQ}>
                 <DialogTrigger asChild>
                   <Button data-testid="button-post-rfq">
