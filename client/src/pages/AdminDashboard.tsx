@@ -3,11 +3,11 @@ import Footer from '@/components/Footer';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Users, TrendingUp, FileText, CheckCircle, Check, X, ExternalLink, Clock, DollarSign, Brain, TrendingUp as TrendingUpIcon } from 'lucide-react';
+import { Users, TrendingUp, FileText, CheckCircle, Check, X, ExternalLink, Clock, DollarSign, Brain, TrendingUp as TrendingUpIcon, Mail, Shield } from 'lucide-react';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { apiRequest, queryClient } from '@/lib/queryClient';
 import { useToast } from '@/hooks/use-toast';
-import type { User, Rfq, Quotation, EscrowTransaction } from '@shared/schema';
+import type { User, Rfq, Quotation, EscrowTransaction, Invite } from '@shared/schema';
 
 export default function AdminDashboard() {
   const { toast } = useToast();
@@ -30,6 +30,10 @@ export default function AdminDashboard() {
 
   const { data: escrowTransactions } = useQuery<EscrowTransaction[]>({
     queryKey: ['/api/escrow'],
+  });
+
+  const { data: invites } = useQuery<Invite[]>({
+    queryKey: ['/api/invites'],
   });
 
   const updateEscrowStatusMutation = useMutation({
@@ -73,11 +77,13 @@ export default function AdminDashboard() {
   const sellers = users?.filter(u => u.role === 'seller') || [];
   const verifiedSellers = sellers.filter(s => s.isVerified);
   const awardedRfqs = rfqs?.filter(r => r.status === 'awarded') || [];
+  const pendingInvites = invites?.filter(i => i.status === 'pending') || [];
+  const acceptedInvites = invites?.filter(i => i.status === 'accepted') || [];
 
   const stats = [
     { label: 'Total Users', value: users?.length || 0, icon: Users, trend: `${buyers.length} Buyers, ${sellers.length} Sellers` },
     { label: 'Total RFQs', value: rfqs?.length || 0, icon: FileText, trend: `${awardedRfqs.length} Awarded` },
-    { label: 'Total Quotations', value: quotations?.length || 0, icon: TrendingUp, trend: 'Active marketplace' },
+    { label: 'Secure Invites', value: invites?.length || 0, icon: Mail, trend: `${acceptedInvites.length} Active Deals` },
     { label: 'Verified Sellers', value: verifiedSellers.length, icon: CheckCircle, trend: `${sellers.length - verifiedSellers.length} Pending` },
   ];
 
@@ -235,6 +241,74 @@ export default function AdminDashboard() {
                 ))
               ) : (
                 <p className="text-muted-foreground text-center py-8">No pending verification requests.</p>
+              )}
+            </div>
+          </Card>
+
+          <Card className="p-6 mb-6">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-xl font-bold">Invite-Based Secure Deals</h2>
+              <Badge variant="secondary" className="gap-1">
+                <Mail className="h-3 w-3" />
+                {pendingInvites.length} Pending
+              </Badge>
+            </div>
+            <div className="space-y-3 max-h-96 overflow-y-auto">
+              {invites && invites.length > 0 ? (
+                invites.map((invite) => (
+                  <Card key={invite.id} className="p-4 hover-elevate" data-testid={`admin-invite-${invite.id}`}>
+                    <div className="space-y-3">
+                      <div className="flex items-start justify-between">
+                        <div className="flex-1">
+                          <h3 className="font-semibold">{invite.dealTitle}</h3>
+                          <p className="text-xs text-muted-foreground mt-1">
+                            Code: {invite.inviteCode}
+                          </p>
+                        </div>
+                        <Badge variant={
+                          invite.status === 'pending' ? 'secondary' :
+                          invite.status === 'accepted' ? 'default' :
+                          'outline'
+                        } data-testid={`badge-admin-invite-status-${invite.id}`}>
+                          {invite.status.toUpperCase()}
+                        </Badge>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2 text-xs">
+                        <div>
+                          <span className="text-muted-foreground">Seller Email:</span>
+                          <p className="font-medium">{invite.receiverEmail || 'Not accepted'}</p>
+                        </div>
+                        <div>
+                          <span className="text-muted-foreground">Amount:</span>
+                          <p className="font-medium text-chart-1">৳ {invite.amount}</p>
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2 text-xs">
+                        {invite.deliveryDate && (
+                          <div>
+                            <span className="text-muted-foreground">Delivery:</span>
+                            <p>{new Date(invite.deliveryDate).toLocaleDateString()}</p>
+                          </div>
+                        )}
+                        <div>
+                          <span className="text-muted-foreground">Expires:</span>
+                          <p>{new Date(invite.expiresAt!).toLocaleDateString()}</p>
+                        </div>
+                      </div>
+                      {invite.status === 'accepted' && (
+                        <div className="pt-2 border-t">
+                          <div className="flex items-center gap-2 text-xs">
+                            <Shield className="h-3 w-3 text-chart-1" />
+                            <span className="text-muted-foreground">Deal Active</span>
+                            <span className="font-medium">Escrow Protected</span>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </Card>
+                ))
+              ) : (
+                <p className="text-muted-foreground text-center py-8">No secure payment invites yet.</p>
               )}
             </div>
           </Card>
