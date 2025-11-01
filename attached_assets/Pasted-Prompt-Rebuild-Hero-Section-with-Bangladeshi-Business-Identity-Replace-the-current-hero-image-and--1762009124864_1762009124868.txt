@@ -1,0 +1,61 @@
+Prompt: Rebuild Hero Section with Bangladeshi Business Identity
+
+Replace the current hero image and animation with a cinematic, Bangladesh-inspired fintech visual that gives a premium “wow” impression to investors.
+
+The current handshake with dollar background should be fully replaced.
+
+🔹 Visual Direction
+
+Create a rotating hero background that fades between 4–5 ultra-realistic scenes representing Bangladesh’s B2B trade environment:
+
+Chittagong Port at Night – container ships, cranes, and trucks under bright floodlights.
+
+Dhaka Construction Site – cranes, rebar, cement trucks, skyline in the background.
+
+Gazipur Garment Industry – factory workers, textile rolls, export cartons labeled “Made in Bangladesh.”
+
+Corporate Payment Office Scene – professionals shaking hands over laptops, with BDT currency notes (৳500 / ৳1000) subtly floating in the background.
+
+Highway Logistics Convoy – long trucks and covered vans marked with company logos moving across a Bangladesh highway.
+
+Each scene should transition smoothly every 7 seconds with a soft fade-in/out animation.
+
+🔹 Color & Overlay
+
+Apply a dual gradient overlay (top #003267 → bottom #009596 at 35–40% opacity).
+
+Keep the text area clean and well-lit.
+
+Replace dollar imagery with Bangladeshi Taka symbols (৳) or digital transaction icons.
+
+Include a faint map of Bangladesh outline in the background for authenticity.
+
+🔹 Hero Text & Logo
+
+Keep the large centered Securely logo (white circle, soft shadow).
+
+Add a gentle glow around it.
+
+Under it:
+
+Headline: “Where Every Payment Feels Safe.”
+
+Subheadline: “Bangladesh’s trusted B2B payment assurance platform — securing trade, construction, garments, and logistics with escrow protection.”
+
+Add animated buttons:
+
+“Post Requirement” (solid navy)
+
+“Become a Verified Seller” (outlined teal)
+
+🔹 Animation Details
+
+Add faint moving fintech icons (lock, handshake, taka, shield) in the overlay.
+
+Ensure image loop is seamless and optimized for load speed.
+
+On mobile: display a still hero frame of Chittagong Port or Dhaka skyline with teal overlay.
+
+✅ Final Goal
+
+Create a premium hero visual that instantly shows Bangladesh’s trade strength — modern, trustworthy, and investor-ready — without any foreign currency or generic stock imagery.
