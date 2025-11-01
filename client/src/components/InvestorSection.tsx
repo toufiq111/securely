@@ -252,16 +252,16 @@ function MetricCard({ icon: Icon, prefix = "", value, suffix = "", label, isInVi
 
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.8 }}
-      animate={isInView ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.8 }}
-      transition={{ duration: 0.6, delay }}
+      initial={{ opacity: 0, y: 20 }}
+      animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+      transition={{ duration: 0.5, delay }}
     >
-      <Card className="p-8 text-center bg-gradient-to-br from-chart-2/10 via-primary/10 to-card hover-elevate active-elevate-2" data-testid={`metric-${label.toLowerCase().replace(/\s+/g, '-')}`}>
-        <Icon className="w-12 h-12 mx-auto mb-4 text-chart-2" />
-        <div className="text-4xl font-bold mb-2 bg-gradient-to-r from-primary to-chart-2 bg-clip-text text-transparent">
+      <Card className="p-8 text-center bg-white border-border" data-testid={`metric-${label.toLowerCase().replace(/\s+/g, '-')}`}>
+        <Icon className="w-12 h-12 mx-auto mb-4 text-primary" />
+        <div className="text-4xl font-bold mb-2 text-primary">
           {prefix}{count}{suffix}
         </div>
-        <div className="text-sm text-muted-foreground font-medium">{label}</div>
+        <div className="text-sm font-medium text-primary">{label}</div>
       </Card>
     </motion.div>
   );
