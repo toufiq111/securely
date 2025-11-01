@@ -1,0 +1,93 @@
+Prompt: Add “Investor Mode” Section — Escrow + AI + Live Trust Metrics
+
+Add a new section immediately below the hero titled “Why Businesses Trust Securely”, combining modern animation, AI elements, and escrow visualization.
+
+🔹 1️⃣ Section Layout
+
+Create a 3-step horizontal visual flow (cards or connected icons) that clearly explains the Securely process:
+
+Step 1: Smart Verification (AI-powered)
+
+Icon: 🤖
+
+Title: “AI-Driven Seller Verification”
+
+Description:
+
+Securely uses AI document scanning and KYC validation to verify every business before onboarding.
+It detects forged trade licenses, mismatched bank data, and duplicate NIDs — ensuring only legitimate sellers join.
+
+Animation: glowing verification tick appears when data is validated.
+
+Step 2: Escrow Payment Protection
+
+Icon: 💰
+
+Title: “Escrow-Backed Transactions”
+
+Description:
+
+Buyer payments are securely held in escrow until successful delivery.
+Once goods or services are verified, funds are auto-released — ensuring zero fraud and guaranteed trust.
+
+Animation: a payment icon moves from buyer → Securely vault → seller with glowing lock transitions.
+
+Step 3: Real-Time AI Risk Scoring
+
+Icon: 📊
+
+Title: “AI Trust Engine”
+
+Description:
+
+Securely’s AI models continuously track trade history, pricing consistency, and feedback to assign Trust Scores.
+High-trust sellers rank higher in the marketplace — rewarding honesty and performance.
+
+🔹 2️⃣ Visuals & Motion
+
+Use a fintech gradient background (teal to deep blue, #009596 → #003267).
+
+Add subtle animated lines or data nodes behind icons to simulate AI and data verification flow.
+
+Smooth scroll animation (fade-up with 0.5s delay between cards).
+
+Connect cards visually with a moving teal line that glows slightly as it passes each step.
+
+🔹 3️⃣ Add Live Metrics Counter (bottom of section)
+
+Create three counter cards that auto-animate on scroll:
+
+🏢 500+ Verified Businesses
+
+💸 ৳25 Crore+ Payments Secured
+
+🤝 1,200+ Successful Deals
+
+Add a teal gradient glow behind each number for emphasis.
+
+🔹 4️⃣ Investor Highlight (below metrics)
+
+Add a mini infographic section titled “The Securely Advantage”:
+
+Side-by-side comparison table:
+
+Feature	Traditional Market	Securely
+Payment Risk	High	Zero (Escrow-backed)
+Verification	Manual	AI-Driven
+Delivery Confidence	Low	Tracked & Verified
+Trust Building	Word-of-mouth	Data-backed Trust Score
+
+Use clean, fintech-style icons and smooth entry animations.
+
+🔹 5️⃣ Optional Add-on (if possible)
+
+At the bottom, add a “Watch How It Works” video placeholder or interactive animation showing:
+
+Buyer → Securely → Seller → Verified Delivery → Payment Released
+
+
+Keep it minimal, glowing, and looped in 15 seconds.
+
+✅ Final Goal
+
+Make this section feel like a fintech dashboard for investors — visually showing how Securely uses AI, data, and escrow to eliminate risk and build trust in Bangladesh’s B2B economy.

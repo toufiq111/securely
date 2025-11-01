@@ -1,6 +1,7 @@
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import Hero from '@/components/Hero';
+import InvestorSection from '@/components/InvestorSection';
 import MetricsRow from '@/components/MetricsRow';
 import ProblemSection from '@/components/ProblemSection';
 import SolutionSection from '@/components/SolutionSection';
@@ -15,6 +16,7 @@ export default function Home() {
       <Navbar />
       <main className="flex-1">
         <Hero />
+        <InvestorSection />
         <MetricsRow />
         <ProblemSection />
         <SolutionSection />
