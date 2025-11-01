@@ -1,13 +1,15 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { Card } from '@/components/ui/card';
-import { Shield, Lock, TrendingUp, CheckCircle, Building2, DollarSign } from 'lucide-react';
+import { Shield, Lock, TrendingUp, CheckCircle, Building2, DollarSign, Handshake } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 export default function InvestorSection() {
   const { t } = useLanguage();
   const sectionRef = useRef(null);
+  const metricsRef = useRef(null);
   const isInView = useInView(sectionRef, { once: true, margin: "-100px" });
+  const metricsInView = useInView(metricsRef, { once: true, margin: "-100px" });
 
   return (
     <section className="py-20 bg-gradient-to-b from-background via-accent/5 to-background" ref={sectionRef}>
@@ -132,6 +134,35 @@ export default function InvestorSection() {
           </div>
         </div>
 
+        {/* Live Metrics Counter */}
+        <div ref={metricsRef} className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-20">
+          <MetricCard
+            icon={Building2}
+            value={500}
+            suffix="+"
+            label="Verified Businesses"
+            isInView={metricsInView}
+            delay={0.2}
+          />
+          <MetricCard
+            icon={DollarSign}
+            prefix="৳"
+            value={25}
+            suffix=" Crore+"
+            label="Payments Secured"
+            isInView={metricsInView}
+            delay={0.4}
+          />
+          <MetricCard
+            icon={Handshake}
+            value={1200}
+            suffix="+"
+            label="Successful Deals"
+            isInView={metricsInView}
+            delay={0.6}
+          />
+        </div>
+
         {/* Comparison Table */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
@@ -182,6 +213,57 @@ export default function InvestorSection() {
         </motion.div>
       </div>
     </section>
+  );
+}
+
+interface MetricCardProps {
+  icon: any;
+  prefix?: string;
+  value: number;
+  suffix?: string;
+  label: string;
+  isInView: boolean;
+  delay: number;
+}
+
+function MetricCard({ icon: Icon, prefix = "", value, suffix = "", label, isInView, delay }: MetricCardProps) {
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    if (!isInView) return;
+    
+    let start = 0;
+    const end = value;
+    const duration = 2000; // 2 seconds
+    const increment = end / (duration / 16); // 60fps
+
+    const timer = setInterval(() => {
+      start += increment;
+      if (start >= end) {
+        setCount(end);
+        clearInterval(timer);
+      } else {
+        setCount(Math.floor(start));
+      }
+    }, 16);
+
+    return () => clearInterval(timer);
+  }, [isInView, value]);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.8 }}
+      animate={isInView ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.8 }}
+      transition={{ duration: 0.6, delay }}
+    >
+      <Card className="p-8 text-center bg-gradient-to-br from-chart-2/10 via-primary/10 to-card hover-elevate active-elevate-2" data-testid={`metric-${label.toLowerCase().replace(/\s+/g, '-')}`}>
+        <Icon className="w-12 h-12 mx-auto mb-4 text-chart-2" />
+        <div className="text-4xl font-bold mb-2 bg-gradient-to-r from-primary to-chart-2 bg-clip-text text-transparent">
+          {prefix}{count}{suffix}
+        </div>
+        <div className="text-sm text-muted-foreground font-medium">{label}</div>
+      </Card>
+    </motion.div>
   );
 }
 
