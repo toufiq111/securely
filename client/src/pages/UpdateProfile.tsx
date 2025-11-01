@@ -9,15 +9,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { User, Building2, Phone, MapPin, Upload } from "lucide-react";
+import { User, Building2, Phone, MapPin, Upload, Mail } from "lucide-react";
 import { useState } from "react";
 
 const profileUpdateSchema = z.object({
   name: z.string().min(1, "Name is required"),
   company: z.string().min(1, "Company name is required"),
   phone: z.string().optional(),
+  email: z.string().email("Invalid email address").optional(),
   businessAddress: z.string().optional(),
   companyLogoUrl: z.string().optional(),
 });
@@ -35,6 +36,7 @@ export default function UpdateProfile() {
       name: user?.name || "",
       company: user?.company || "",
       phone: user?.phone || "",
+      email: user?.email || "",
       businessAddress: user?.businessAddress || "",
       companyLogoUrl: user?.companyLogoUrl || "",
     },
@@ -197,6 +199,32 @@ export default function UpdateProfile() {
 
               <FormField
                 control={form.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Email Address</FormLabel>
+                    <FormControl>
+                      <div className="relative">
+                        <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                        <Input
+                          {...field}
+                          type="email"
+                          placeholder="your.email@example.com"
+                          className="pl-10"
+                          data-testid="input-email"
+                        />
+                      </div>
+                    </FormControl>
+                    <FormDescription>
+                      Changing your email will affect your login credentials
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
                 name="businessAddress"
                 render={({ field }) => (
                   <FormItem>
@@ -217,15 +245,6 @@ export default function UpdateProfile() {
                   </FormItem>
                 )}
               />
-
-              <div className="bg-muted p-4 rounded-md">
-                <p className="text-sm text-muted-foreground">
-                  <strong>Email:</strong> {user.email}
-                </p>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Contact support to change your email address
-                </p>
-              </div>
 
               <div className="flex gap-3">
                 <Button

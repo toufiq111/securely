@@ -27,7 +27,7 @@ export interface IStorage {
   createUser(user: InsertUser): Promise<User>;
   getAllUsers(): Promise<User[]>;
   updateUserVerification(id: string, isVerified: boolean): Promise<User | undefined>;
-  updateUserProfile(id: string, profile: { name?: string; company?: string; phone?: string; businessAddress?: string; companyLogoUrl?: string }): Promise<User | undefined>;
+  updateUserProfile(id: string, profile: { name?: string; company?: string; phone?: string; email?: string; businessAddress?: string; companyLogoUrl?: string }): Promise<User | undefined>;
   submitVerification(id: string, documents: { tradeLicenseUrl: string; tinBinUrl?: string; nidUrl: string; businessProofUrl: string; businessAddress?: string; companyLogoUrl?: string }): Promise<User | undefined>;
   updateVerificationStatus(id: string, status: string, isVerified: boolean): Promise<User | undefined>;
   getPendingSellers(): Promise<User[]>;
@@ -306,7 +306,7 @@ export class DbStorage implements IStorage {
     return result[0];
   }
 
-  async updateUserProfile(id: string, profile: { name?: string; company?: string; phone?: string; businessAddress?: string; companyLogoUrl?: string }): Promise<User | undefined> {
+  async updateUserProfile(id: string, profile: { name?: string; company?: string; phone?: string; email?: string; businessAddress?: string; companyLogoUrl?: string }): Promise<User | undefined> {
     const result = await db
       .update(users)
       .set(profile)
