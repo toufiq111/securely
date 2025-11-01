@@ -20,31 +20,39 @@ export default function Footer() {
             <h4 className="font-semibold mb-4">{t.footer.quickLinks}</h4>
             <ul className="space-y-2">
               <li>
-                <Link href="/">
-                  <a className="text-sm text-muted-foreground hover:text-primary transition-colors" data-testid="link-footer-home">
-                    {t.nav.home}
-                  </a>
+                <Link 
+                  href="/" 
+                  className="text-sm text-muted-foreground hover:text-primary transition-colors" 
+                  data-testid="link-footer-home"
+                >
+                  {t.nav.home}
                 </Link>
               </li>
               <li>
-                <Link href="/about">
-                  <a className="text-sm text-muted-foreground hover:text-primary transition-colors" data-testid="link-footer-about">
-                    {t.nav.about}
-                  </a>
+                <Link 
+                  href="/about" 
+                  className="text-sm text-muted-foreground hover:text-primary transition-colors" 
+                  data-testid="link-footer-about"
+                >
+                  {t.nav.about}
                 </Link>
               </li>
               <li>
-                <Link href="/how-it-works">
-                  <a className="text-sm text-muted-foreground hover:text-primary transition-colors" data-testid="link-footer-how-it-works">
-                    {t.nav.howItWorks}
-                  </a>
+                <Link 
+                  href="/how-it-works" 
+                  className="text-sm text-muted-foreground hover:text-primary transition-colors" 
+                  data-testid="link-footer-how-it-works"
+                >
+                  {t.nav.howItWorks}
                 </Link>
               </li>
               <li>
-                <Link href="/contact">
-                  <a className="text-sm text-muted-foreground hover:text-primary transition-colors" data-testid="link-footer-contact">
-                    {t.nav.contact}
-                  </a>
+                <Link 
+                  href="/contact" 
+                  className="text-sm text-muted-foreground hover:text-primary transition-colors" 
+                  data-testid="link-footer-contact"
+                >
+                  {t.nav.contact}
                 </Link>
               </li>
             </ul>
@@ -54,17 +62,21 @@ export default function Footer() {
             <h4 className="font-semibold mb-4">{t.footer.legal}</h4>
             <ul className="space-y-2">
               <li>
-                <Link href="/terms">
-                  <a className="text-sm text-muted-foreground hover:text-primary transition-colors" data-testid="link-footer-terms">
-                    {t.footer.terms}
-                  </a>
+                <Link 
+                  href="/terms" 
+                  className="text-sm text-muted-foreground hover:text-primary transition-colors" 
+                  data-testid="link-footer-terms"
+                >
+                  {t.footer.terms}
                 </Link>
               </li>
               <li>
-                <Link href="/privacy">
-                  <a className="text-sm text-muted-foreground hover:text-primary transition-colors" data-testid="link-footer-privacy">
-                    {t.footer.privacy}
-                  </a>
+                <Link 
+                  href="/privacy" 
+                  className="text-sm text-muted-foreground hover:text-primary transition-colors" 
+                  data-testid="link-footer-privacy"
+                >
+                  {t.footer.privacy}
                 </Link>
               </li>
             </ul>
