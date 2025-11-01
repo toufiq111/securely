@@ -10,11 +10,16 @@ The application targets industries including Construction & Real Estate, Trading
 - **Nov 1, 2025:** Added investor-focused "Why Businesses Trust Securely" section and refreshed hero imagery:
   - **InvestorSection Component:** Premium section showcasing AI verification, escrow protection, and trust scoring
     - 3-step process flow with gradient backgrounds (teal/navy fintech aesthetic)
-    - Live metrics counters: 500+ Verified Businesses, ৳25 Crore+ Payments Secured, 1,200+ Successful Deals
+    - Live metrics counters with clean white background and navy (#003267) styling:
+      - 500+ Verified Businesses
+      - ৳25 Crore+ Payments Secured
+      - 1,200+ Successful Deals
+    - Metrics use pure white cards (`bg-white`) with navy text (`text-primary`)
+    - Subtle fade-up animation (no bouncing/zooming) with staggered delays
+    - Counter animations increment from 0 to target over 2 seconds on scroll into view
     - Animated payment flow visualization (Buyer → Escrow → Seller) with infinite looping gradient lines
     - Comparison table: Traditional Market vs Securely across 4 key features
-    - Scroll-triggered animations using framer-motion with staggered delays
-    - Counter animations increment from 0 to target over 2 seconds on scroll into view
+    - Removed duplicate teal-colored MetricsRow component for cleaner design
   - **Hero Image Refresh:** Replaced stock images with 5 new industrial scenes:
     - Shipping Port (container terminal with cranes - Chittagong atmosphere)
     - Construction Site (urban development with skyline)
