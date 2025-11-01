@@ -32,8 +32,9 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
-import { FileText, Package, CheckCircle2, Eye, Shield } from 'lucide-react';
+import { FileText, Package, CheckCircle2, Eye, Shield, UserCircle } from 'lucide-react';
 import { useQuery, useMutation } from '@tanstack/react-query';
+import { Link } from 'wouter';
 import { useState } from 'react';
 import { apiRequest, queryClient } from '@/lib/queryClient';
 import { useToast } from '@/hooks/use-toast';
@@ -145,65 +146,73 @@ export default function BuyerDashboard() {
               <h1 className="text-3xl font-bold">Buyer Dashboard</h1>
               <p className="text-muted-foreground">Welcome back, {user?.name}</p>
             </div>
-            <Dialog open={showNewRFQ} onOpenChange={setShowNewRFQ}>
-              <DialogTrigger asChild>
-                <Button data-testid="button-post-rfq">
-                  <FileText className="mr-2 h-4 w-4" />
-                  Post New RFQ
+            <div className="flex items-center gap-3">
+              <Link href="/buyer/profile">
+                <Button variant="outline" data-testid="button-update-profile">
+                  <UserCircle className="mr-2 h-4 w-4" />
+                  Update Profile
                 </Button>
-              </DialogTrigger>
-              <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-                <DialogHeader>
-                  <DialogTitle>Post New Requirement (RFQ)</DialogTitle>
-                </DialogHeader>
-                <div className="space-y-4 mt-4">
-                  <div>
-                    <Label>Category</Label>
-                    <Select value={rfqForm.categoryId} onValueChange={(v) => setRfqForm({ ...rfqForm, categoryId: v })}>
-                      <SelectTrigger data-testid="select-category">
-                        <SelectValue placeholder="Select category" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {categories?.map(cat => (
-                          <SelectItem key={cat.id} value={cat.id}>{cat.name}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div>
-                    <Label>Title</Label>
-                    <Input value={rfqForm.title} onChange={(e) => setRfqForm({ ...rfqForm, title: e.target.value })} placeholder="E.g., Need 10 tons of cement" data-testid="input-title" />
-                  </div>
-                  <div>
-                    <Label>Description</Label>
-                    <Textarea value={rfqForm.description} onChange={(e) => setRfqForm({ ...rfqForm, description: e.target.value })} rows={4} data-testid="input-description" />
-                  </div>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <Label>Quantity</Label>
-                      <Input value={rfqForm.quantity} onChange={(e) => setRfqForm({ ...rfqForm, quantity: e.target.value })} placeholder="E.g., 10 tons" data-testid="input-quantity" />
-                    </div>
-                    <div>
-                      <Label>Budget (Optional)</Label>
-                      <Input value={rfqForm.budget} onChange={(e) => setRfqForm({ ...rfqForm, budget: e.target.value })} placeholder="E.g., ৳250,000" data-testid="input-budget" />
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <Label>Delivery Date</Label>
-                      <Input type="date" value={rfqForm.deliveryDate} onChange={(e) => setRfqForm({ ...rfqForm, deliveryDate: e.target.value })} data-testid="input-delivery-date" />
-                    </div>
-                    <div>
-                      <Label>Quotation Deadline</Label>
-                      <Input type="date" value={rfqForm.quotationDeadline} onChange={(e) => setRfqForm({ ...rfqForm, quotationDeadline: e.target.value })} data-testid="input-quotation-deadline" />
-                    </div>
-                  </div>
-                  <Button onClick={handleSubmitRFQ} className="w-full" disabled={createRfqMutation.isPending} data-testid="button-submit-rfq">
-                    {createRfqMutation.isPending ? 'Posting...' : 'Post RFQ'}
+              </Link>
+              <Dialog open={showNewRFQ} onOpenChange={setShowNewRFQ}>
+                <DialogTrigger asChild>
+                  <Button data-testid="button-post-rfq">
+                    <FileText className="mr-2 h-4 w-4" />
+                    Post New RFQ
                   </Button>
-                </div>
-              </DialogContent>
-            </Dialog>
+                </DialogTrigger>
+                <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+                  <DialogHeader>
+                    <DialogTitle>Post New Requirement (RFQ)</DialogTitle>
+                  </DialogHeader>
+                  <div className="space-y-4 mt-4">
+                    <div>
+                      <Label>Category</Label>
+                      <Select value={rfqForm.categoryId} onValueChange={(v) => setRfqForm({ ...rfqForm, categoryId: v })}>
+                        <SelectTrigger data-testid="select-category">
+                          <SelectValue placeholder="Select category" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {categories?.map(cat => (
+                            <SelectItem key={cat.id} value={cat.id}>{cat.name}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <Label>Title</Label>
+                      <Input value={rfqForm.title} onChange={(e) => setRfqForm({ ...rfqForm, title: e.target.value })} placeholder="E.g., Need 10 tons of cement" data-testid="input-title" />
+                    </div>
+                    <div>
+                      <Label>Description</Label>
+                      <Textarea value={rfqForm.description} onChange={(e) => setRfqForm({ ...rfqForm, description: e.target.value })} rows={4} data-testid="input-description" />
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label>Quantity</Label>
+                        <Input value={rfqForm.quantity} onChange={(e) => setRfqForm({ ...rfqForm, quantity: e.target.value })} placeholder="E.g., 10 tons" data-testid="input-quantity" />
+                      </div>
+                      <div>
+                        <Label>Budget (Optional)</Label>
+                        <Input value={rfqForm.budget} onChange={(e) => setRfqForm({ ...rfqForm, budget: e.target.value })} placeholder="E.g., ৳250,000" data-testid="input-budget" />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label>Delivery Date</Label>
+                        <Input type="date" value={rfqForm.deliveryDate} onChange={(e) => setRfqForm({ ...rfqForm, deliveryDate: e.target.value })} data-testid="input-delivery-date" />
+                      </div>
+                      <div>
+                        <Label>Quotation Deadline</Label>
+                        <Input type="date" value={rfqForm.quotationDeadline} onChange={(e) => setRfqForm({ ...rfqForm, quotationDeadline: e.target.value })} data-testid="input-quotation-deadline" />
+                      </div>
+                    </div>
+                    <Button onClick={handleSubmitRFQ} className="w-full" disabled={createRfqMutation.isPending} data-testid="button-submit-rfq">
+                      {createRfqMutation.isPending ? 'Posting...' : 'Post RFQ'}
+                    </Button>
+                  </div>
+                </DialogContent>
+              </Dialog>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">

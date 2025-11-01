@@ -9,7 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
-import { FileText, Package, Star, Shield, Send, AlertCircle } from 'lucide-react';
+import { FileText, Package, Star, Shield, Send, AlertCircle, UserCircle } from 'lucide-react';
 import { Link } from 'wouter';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { useState, useEffect } from 'react';
@@ -106,6 +106,12 @@ export default function SellerDashboard() {
               </div>
               <p className="text-muted-foreground">Welcome back, {user?.company}</p>
             </div>
+            <Link href="/seller/profile">
+              <Button variant="outline" data-testid="button-update-profile">
+                <UserCircle className="mr-2 h-4 w-4" />
+                Update Profile
+              </Button>
+            </Link>
           </div>
 
           {user?.verificationStatus === 'unsubmitted' && (

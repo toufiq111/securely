@@ -18,6 +18,7 @@ import BuyerDashboard from "@/pages/BuyerDashboard";
 import SellerDashboard from "@/pages/SellerDashboard";
 import AdminDashboard from "@/pages/AdminDashboard";
 import SellerVerification from "@/pages/SellerVerification";
+import UpdateProfile from "@/pages/UpdateProfile";
 import Industries from "@/pages/Industries";
 import Marketplace from "@/pages/Marketplace";
 import WhySecurely from "@/pages/WhySecurely";
@@ -40,7 +41,9 @@ function Router() {
       <Route path="/signup" component={Auth} />
       <Route path="/admin/login" component={AdminLogin} />
       <Route path="/buyer/dashboard" component={BuyerDashboard} />
+      <Route path="/buyer/profile" component={UpdateProfile} />
       <Route path="/seller/dashboard" component={SellerDashboard} />
+      <Route path="/seller/profile" component={UpdateProfile} />
       <Route path="/seller/verification" component={SellerVerification} />
       <Route path="/admin/dashboard" component={AdminDashboard} />
       <Route component={NotFound} />
