@@ -1,9 +1,10 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertUserSchema, insertRfqSchema, insertQuotationSchema, insertSupplierSchema, insertEscrowTransactionSchema } from "@shared/schema";
+import { insertUserSchema, insertRfqSchema, insertQuotationSchema, insertSupplierSchema, insertEscrowTransactionSchema, insertInviteSchema, insertContractSchema, insertDealConfirmationSchema } from "@shared/schema";
 import bcrypt from "bcrypt";
 import { z } from "zod";
+import { customAlphabet } from 'nanoid';
 
 const SALT_ROUNDS = 10;
 
@@ -501,6 +502,301 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "User not found" });
       }
       res.json(user);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Invite-Based Secure Deal routes
+  
+  // Generate unique invite code and token
+  const generateInviteCode = customAlphabet('0123456789', 5);
+  const generateToken = customAlphabet('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', 32);
+  
+  // Create a new invite
+  app.post("/api/invites", async (req, res) => {
+    try {
+      // Validate basic invite data
+      const inviteSchema = insertInviteSchema.extend({
+        expiresAt: z.string().optional(),
+      });
+      
+      const validatedData = inviteSchema.parse(req.body);
+      
+      // Generate unique invite code (INV-#####) and link token
+      const inviteCode = `INV-${generateInviteCode()}`;
+      const linkToken = generateToken();
+      
+      // Set expiration to 30 days from now if not provided
+      const expiresAt = validatedData.expiresAt 
+        ? new Date(validatedData.expiresAt) 
+        : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+      
+      const invite = await storage.createInvite({
+        ...validatedData,
+        inviteCode,
+        linkToken,
+        expiresAt,
+      });
+      
+      res.json(invite);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+  
+  // Get all invites (filtered by initiator or receiver)
+  app.get("/api/invites", async (req, res) => {
+    try {
+      const { initiatorId, receiverId } = req.query;
+      
+      if (initiatorId) {
+        const invites = await storage.getInvitesByInitiator(initiatorId as string);
+        return res.json(invites);
+      }
+      
+      if (receiverId) {
+        const invites = await storage.getInvitesByReceiver(receiverId as string);
+        return res.json(invites);
+      }
+      
+      const invites = await storage.getAllInvites();
+      res.json(invites);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+  
+  // Get a specific invite
+  app.get("/api/invites/:id", async (req, res) => {
+    try {
+      const invite = await storage.getInvite(req.params.id);
+      if (!invite) {
+        return res.status(404).json({ message: "Invite not found" });
+      }
+      res.json(invite);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+  
+  // Get invite by token (for acceptance page)
+  app.get("/api/invites/token/:token", async (req, res) => {
+    try {
+      const invite = await storage.getInviteByToken(req.params.token);
+      if (!invite) {
+        return res.status(404).json({ message: "Invite not found or expired" });
+      }
+      
+      // Check if invite has expired
+      if (invite.expiresAt && new Date(invite.expiresAt) < new Date()) {
+        return res.status(410).json({ message: "Invite has expired" });
+      }
+      
+      res.json(invite);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+  
+  // Accept an invite
+  app.post("/api/invites/:id/accept", async (req, res) => {
+    try {
+      const { receiverId } = req.body;
+      
+      if (!receiverId) {
+        return res.status(400).json({ message: "Receiver ID is required" });
+      }
+      
+      const invite = await storage.getInvite(req.params.id);
+      if (!invite) {
+        return res.status(404).json({ message: "Invite not found" });
+      }
+      
+      // Check if invite has already been accepted
+      if (invite.status === 'accepted') {
+        return res.status(400).json({ message: "Invite has already been accepted" });
+      }
+      
+      // Check if invite has expired
+      if (invite.expiresAt && new Date(invite.expiresAt) < new Date()) {
+        return res.status(410).json({ message: "Invite has expired" });
+      }
+      
+      // Update invite status to accepted
+      const updatedInvite = await storage.updateInviteStatus(req.params.id, 'accepted', receiverId);
+      
+      // Auto-generate bilingual contract
+      const contractTerms = `
+This agreement is made between ${invite.receiverName} (Seller) and the Buyer on ${new Date().toLocaleDateString()}.
+
+Deal: ${invite.dealTitle}
+Amount: ৳${invite.amount}
+Payment Condition: ${invite.paymentCondition}
+Delivery Date: ${invite.deliveryDate}
+
+Both parties agree to complete this transaction securely through the Securely platform.
+The payment will be held in escrow until delivery confirmation.
+      `.trim();
+      
+      const contractTermsBn = `
+এই চুক্তি ${invite.receiverName} (বিক্রেতা) এবং ক্রেতার মধ্যে ${new Date().toLocaleDateString()} তারিখে সম্পাদিত হয়েছে।
+
+ডিল: ${invite.dealTitle}
+পরিমাণ: ৳${invite.amount}
+পেমেন্ট শর্ত: ${invite.paymentCondition}
+ডেলিভারি তারিখ: ${invite.deliveryDate}
+
+উভয় পক্ষ সিকিউরলি প্ল্যাটফর্মের মাধ্যমে এই লেনদেন সম্পন্ন করতে সম্মত।
+ডেলিভারি নিশ্চিত না হওয়া পর্যন্ত অর্থ এসক্রোতে রাখা হবে।
+      `.trim();
+      
+      const contract = await storage.createContract({
+        inviteId: invite.id,
+        buyerId: invite.initiatorType === 'buyer' ? invite.initiatorId : receiverId,
+        sellerId: invite.initiatorType === 'seller' ? invite.initiatorId : receiverId,
+        dealTitle: invite.dealTitle,
+        amount: invite.amount,
+        paymentCondition: invite.paymentCondition,
+        deliveryDate: invite.deliveryDate,
+        terms: contractTerms,
+        termsbn: contractTermsBn,
+      });
+      
+      // Create escrow transaction (simulated)
+      const escrow = await storage.createEscrowTransaction({
+        inviteId: invite.id,
+        buyerId: contract.buyerId,
+        sellerId: contract.sellerId,
+        amount: invite.amount,
+      });
+      
+      // Create deal confirmation tracking
+      const confirmation = await storage.createDealConfirmation({
+        inviteId: invite.id,
+        contractId: contract.id,
+      });
+      
+      res.json({
+        invite: updatedInvite,
+        contract,
+        escrow,
+        confirmation,
+      });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+  
+  // Update invite status
+  app.patch("/api/invites/:id/status", async (req, res) => {
+    try {
+      const { status } = req.body;
+      
+      const validStatuses = ['pending', 'accepted', 'rejected', 'expired'];
+      if (!validStatuses.includes(status)) {
+        return res.status(400).json({ message: `Invalid status. Must be one of: ${validStatuses.join(', ')}` });
+      }
+      
+      const invite = await storage.updateInviteStatus(req.params.id, status);
+      if (!invite) {
+        return res.status(404).json({ message: "Invite not found" });
+      }
+      res.json(invite);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+  
+  // Contract routes
+  
+  // Get a contract
+  app.get("/api/contracts/:id", async (req, res) => {
+    try {
+      const contract = await storage.getContract(req.params.id);
+      if (!contract) {
+        return res.status(404).json({ message: "Contract not found" });
+      }
+      res.json(contract);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+  
+  // Get contract by invite ID
+  app.get("/api/contracts/invite/:inviteId", async (req, res) => {
+    try {
+      const contract = await storage.getContractByInvite(req.params.inviteId);
+      if (!contract) {
+        return res.status(404).json({ message: "Contract not found for this invite" });
+      }
+      res.json(contract);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+  
+  // Sign a contract
+  app.patch("/api/contracts/:id/sign", async (req, res) => {
+    try {
+      const { party } = req.body;
+      
+      if (party !== 'buyer' && party !== 'seller') {
+        return res.status(400).json({ message: "Party must be 'buyer' or 'seller'" });
+      }
+      
+      const contract = await storage.updateContractSignature(req.params.id, party);
+      if (!contract) {
+        return res.status(404).json({ message: "Contract not found" });
+      }
+      res.json(contract);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+  
+  // Deal Confirmation routes
+  
+  // Get deal confirmation by invite ID
+  app.get("/api/deal-confirmations/invite/:inviteId", async (req, res) => {
+    try {
+      const confirmation = await storage.getDealConfirmationByInvite(req.params.inviteId);
+      if (!confirmation) {
+        return res.status(404).json({ message: "Deal confirmation not found" });
+      }
+      res.json(confirmation);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+  
+  // Update deal confirmation (buyer or seller confirms delivery/receipt)
+  app.patch("/api/deal-confirmations/:id/confirm", async (req, res) => {
+    try {
+      const { party, confirmed } = req.body;
+      
+      if (party !== 'buyer' && party !== 'seller') {
+        return res.status(400).json({ message: "Party must be 'buyer' or 'seller'" });
+      }
+      
+      const confirmation = await storage.updateDealConfirmation(req.params.id, party, confirmed);
+      if (!confirmation) {
+        return res.status(404).json({ message: "Deal confirmation not found" });
+      }
+      
+      // If both parties have confirmed, auto-release escrow
+      if (confirmation.buyerConfirmed && confirmation.sellerConfirmed) {
+        // Find the escrow transaction for this invite
+        const dealConfirmation = await storage.getDealConfirmation(req.params.id);
+        if (dealConfirmation) {
+          const escrow = await storage.getEscrowByInvite(dealConfirmation.inviteId);
+          if (escrow && escrow.status === 'held') {
+            await storage.updateEscrowStatus(escrow.id, 'released');
+          }
+        }
+      }
+      
+      res.json(confirmation);
     } catch (error: any) {
       res.status(500).json({ message: error.message });
     }

@@ -1,0 +1,163 @@
+Upgrade the Securely web app by adding a new feature: “Invite-Based Secure Deal.”
+This allows a buyer or seller who met offline (via reference or phone) to complete their transaction securely on Securely.
+
+The MVP will focus on buyer-initiated deals, with seller-initiated deals added later.
+
+──────────────────────────────
+🌐 Feature Overview
+──────────────────────────────
+Enable users to start a secure payment process even if they didn’t find each other on Securely.
+
+Example: A Dhaka buyer ordering sand from a Sylhet supplier can invite the supplier to complete payment safely via Securely.
+
+──────────────────────────────
+🧩 1. Buyer-Initiated Flow (MVP)
+──────────────────────────────
+- Add a button on Buyer Dashboard: **“Start a Secure Payment”**.
+- Show a form with:
+  • Deal Title (e.g., “Sand Delivery from Sylhet to Dhaka”)
+  • Amount (৳)
+  • Seller Name
+  • Seller Email / Phone
+  • Delivery Date
+  • Payment Condition (On Delivery / After Inspection / Partial Advance)
+  • Optional Notes
+
+After submission:
+✅ Create unique ID (INV-#####)
+✅ Send invite to Seller via Email + WhatsApp
+
+Invite message example:
+"You’ve been invited by [Buyer Name] to complete your deal securely on Securely.
+Deal: Sand Delivery from Sylhet to Dhaka
+Amount: ৳150,000
+Accept this deal at: [unique link]"
+
+When Seller accepts:
+✅ Auto-generate bilingual (English + বাংলা) digital contract.
+✅ Create simulated escrow (with payment tracking).
+✅ Both parties can mark: Delivered / Received.
+✅ Escrow auto-releases after both confirm or admin approval.
+
+──────────────────────────────
+🧩 2. Seller-Initiated Flow (Phase 2)
+──────────────────────────────
+- Seller clicks “Request Secure Payment from Buyer.”
+- Fills same form.
+- Buyer receives invite → once confirmed → same process.
+
+──────────────────────────────
+🗂️ 3. Backend and Database
+──────────────────────────────
+Create a new table: **invites**
+Fields:
+id, initiator_id, receiver_id, deal_title, amount, status, link_token,
+created_at, accepted_at.
+
+When both accept:
+→ Auto-create entry in `contracts`
+→ Create entry in `escrow_transactions`
+
+Admin Dashboard:
+• View all invited deals
+• Approve / freeze / refund
+• Track verification and escrow status
+
+──────────────────────────────
+🔐 4. Security & Verification
+──────────────────────────────
+• OTP verification for both Buyer and Seller.
+• Unverified users = max 1 active invite.
+• Bilingual PDF contract (English + Bengali).
+• Escrow release only after dual confirmation.
+• Admin override for disputes.
+
+──────────────────────────────
+🎨 5. UX & Visual Enhancements
+──────────────────────────────
+• Add “Invite-Based Deal” banner in teal (#009596) and navy (#003267).
+• Visual icons for:
+  - Buyer sends invite
+  - Seller accepts
+  - Secure contract
+  - Escrow protection
+  - Payment released
+• Status tags: Pending / Accepted / In Escrow / Completed.
+• Keep all steps within 2 clicks.
+• Add smooth transition animations on form submit and confirmation.
+
+──────────────────────────────
+📊 6. Metrics (Demo Data)
+──────────────────────────────
+Show these values on Dashboard:
+• Active Invites: 35
+• Escrows in Progress: ৳25,00,000
+• Verified Sellers: 500+
+• Completed Deals: ৳1.2 Crore+
+(These are simulation data for investor demo only.)
+
+──────────────────────────────
+💬 7. Text & Marketing Content
+──────────────────────────────
+Homepage CTA:
+“Connected with a supplier offline? Secure your payment online with Securely.”
+
+Tagline:
+“Invite your buyer or seller to complete a deal safely — no middlemen, full protection.”
+
+Banner Copy:
+“Whether it’s your first deal or your fiftieth, Securely makes every payment safe.”
+
+──────────────────────────────
+💡 8. AI Integration (Visible in ‘Why Securely’ Section)
+──────────────────────────────
+Add visual and descriptive section:
+**AI-Powered Trust & Verification**
+- Machine learning detects unusual deal patterns.
+- AI-assisted KYC verification speeds up document approval.
+- Smart Trust Score for sellers based on delivery history and rating.
+
+──────────────────────────────
+🧭 9. Future Expansion Placeholder (Investor Demo)
+──────────────────────────────
+Add “Future Vision” card below the marketplace:
+- AI-based fraud detection
+- Verified international trade partners (sugar, clinker, wheat, chemicals)
+- Blockchain-based transaction records
+- API Integration with banks (MTB, Brac Bank, City Bank)
+
+──────────────────────────────
+🖼️ 10. Hero Image & Visual Storytelling
+──────────────────────────────
+Replace current teal animation with a professional Bangladesh-centric business hero.
+• Use images/videos of:
+  - Chittagong Port (cargo, shipping)
+  - Gazipur Garments (workers, production)
+  - Dhaka Construction Sites (cranes, materials)
+  - Logistics trucks on highways
+• Overlay brand colors:
+  - Background: White minimalist
+  - Text: Navy (#003267)
+  - Accent: Teal (#009596)
+• Keep logo large and visible in center-left with slight shadow.
+
+──────────────────────────────
+🔎 11. Testing Instructions
+──────────────────────────────
+- Test Buyer Invite → Seller Accept flow.
+- Check all email and WhatsApp triggers.
+- Validate that digital contract auto-generates bilingual PDF.
+- Check escrow simulation and admin approval path.
+- Ensure “Invite-Based Deal” appears in both dashboards.
+
+──────────────────────────────
+✅ Output Goal
+──────────────────────────────
+Deliver a **fully functional MVP** of Securely with:
+• Invite-Based Secure Payment system
+• Active buyer-seller dashboards
+• Realistic simulated data for demo
+• Rich Bangladesh-specific visuals
+• AI trust explanation
+• Investor presentation readiness
+

@@ -11,12 +11,21 @@ import {
   type InsertSupplier,
   type EscrowTransaction,
   type InsertEscrowTransaction,
+  type Invite,
+  type InsertInvite,
+  type Contract,
+  type InsertContract,
+  type DealConfirmation,
+  type InsertDealConfirmation,
   users,
   categories,
   rfqs,
   quotations,
   suppliers,
   escrowTransactions,
+  invites,
+  contracts,
+  dealConfirmations,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, desc } from "drizzle-orm";
@@ -61,8 +70,28 @@ export interface IStorage {
   getAllEscrowTransactions(): Promise<EscrowTransaction[]>;
   getEscrowTransaction(id: string): Promise<EscrowTransaction | undefined>;
   getEscrowByRfq(rfqId: string): Promise<EscrowTransaction | undefined>;
+  getEscrowByInvite(inviteId: string): Promise<EscrowTransaction | undefined>;
   updateEscrowStatus(id: string, status: string): Promise<EscrowTransaction | undefined>;
   updateUserTrustScore(id: string, trustScore: number): Promise<User | undefined>;
+
+  createInvite(invite: InsertInvite): Promise<Invite>;
+  getAllInvites(): Promise<Invite[]>;
+  getInvite(id: string): Promise<Invite | undefined>;
+  getInviteByToken(token: string): Promise<Invite | undefined>;
+  getInviteByCode(code: string): Promise<Invite | undefined>;
+  getInvitesByInitiator(initiatorId: string): Promise<Invite[]>;
+  getInvitesByReceiver(receiverId: string): Promise<Invite[]>;
+  updateInviteStatus(id: string, status: string, receiverId?: string): Promise<Invite | undefined>;
+  
+  createContract(contract: InsertContract): Promise<Contract>;
+  getContract(id: string): Promise<Contract | undefined>;
+  getContractByInvite(inviteId: string): Promise<Contract | undefined>;
+  updateContractSignature(id: string, party: 'buyer' | 'seller'): Promise<Contract | undefined>;
+  
+  createDealConfirmation(confirmation: InsertDealConfirmation): Promise<DealConfirmation>;
+  getDealConfirmation(id: string): Promise<DealConfirmation | undefined>;
+  getDealConfirmationByInvite(inviteId: string): Promise<DealConfirmation | undefined>;
+  updateDealConfirmation(id: string, party: 'buyer' | 'seller', confirmed: boolean): Promise<DealConfirmation | undefined>;
 
   clearAllData(): Promise<void>;
 }
@@ -315,9 +344,119 @@ export class DbStorage implements IStorage {
     return result[0];
   }
 
+  async getEscrowByInvite(inviteId: string): Promise<EscrowTransaction | undefined> {
+    const result = await db.select().from(escrowTransactions).where(eq(escrowTransactions.inviteId, inviteId));
+    return result[0];
+  }
+
+  async createInvite(invite: InsertInvite): Promise<Invite> {
+    const result = await db.insert(invites).values(invite).returning();
+    return result[0];
+  }
+
+  async getAllInvites(): Promise<Invite[]> {
+    return await db.select().from(invites).orderBy(desc(invites.createdAt));
+  }
+
+  async getInvite(id: string): Promise<Invite | undefined> {
+    const result = await db.select().from(invites).where(eq(invites.id, id));
+    return result[0];
+  }
+
+  async getInviteByToken(token: string): Promise<Invite | undefined> {
+    const result = await db.select().from(invites).where(eq(invites.linkToken, token));
+    return result[0];
+  }
+
+  async getInviteByCode(code: string): Promise<Invite | undefined> {
+    const result = await db.select().from(invites).where(eq(invites.inviteCode, code));
+    return result[0];
+  }
+
+  async getInvitesByInitiator(initiatorId: string): Promise<Invite[]> {
+    return await db.select().from(invites).where(eq(invites.initiatorId, initiatorId)).orderBy(desc(invites.createdAt));
+  }
+
+  async getInvitesByReceiver(receiverId: string): Promise<Invite[]> {
+    return await db.select().from(invites).where(eq(invites.receiverId, receiverId)).orderBy(desc(invites.createdAt));
+  }
+
+  async updateInviteStatus(id: string, status: string, receiverId?: string): Promise<Invite | undefined> {
+    const updates: any = { 
+      status,
+      acceptedAt: status === 'accepted' ? new Date() : undefined
+    };
+    if (receiverId) {
+      updates.receiverId = receiverId;
+    }
+    const result = await db
+      .update(invites)
+      .set(updates)
+      .where(eq(invites.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async createContract(contract: InsertContract): Promise<Contract> {
+    const result = await db.insert(contracts).values(contract).returning();
+    return result[0];
+  }
+
+  async getContract(id: string): Promise<Contract | undefined> {
+    const result = await db.select().from(contracts).where(eq(contracts.id, id));
+    return result[0];
+  }
+
+  async getContractByInvite(inviteId: string): Promise<Contract | undefined> {
+    const result = await db.select().from(contracts).where(eq(contracts.inviteId, inviteId));
+    return result[0];
+  }
+
+  async updateContractSignature(id: string, party: 'buyer' | 'seller'): Promise<Contract | undefined> {
+    const updates = party === 'buyer' 
+      ? { buyerSignedAt: new Date() }
+      : { sellerSignedAt: new Date() };
+    const result = await db
+      .update(contracts)
+      .set(updates)
+      .where(eq(contracts.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async createDealConfirmation(confirmation: InsertDealConfirmation): Promise<DealConfirmation> {
+    const result = await db.insert(dealConfirmations).values(confirmation).returning();
+    return result[0];
+  }
+
+  async getDealConfirmation(id: string): Promise<DealConfirmation | undefined> {
+    const result = await db.select().from(dealConfirmations).where(eq(dealConfirmations.id, id));
+    return result[0];
+  }
+
+  async getDealConfirmationByInvite(inviteId: string): Promise<DealConfirmation | undefined> {
+    const result = await db.select().from(dealConfirmations).where(eq(dealConfirmations.inviteId, inviteId));
+    return result[0];
+  }
+
+  async updateDealConfirmation(id: string, party: 'buyer' | 'seller', confirmed: boolean): Promise<DealConfirmation | undefined> {
+    const updates = party === 'buyer' 
+      ? { buyerConfirmed: confirmed, buyerConfirmedAt: confirmed ? new Date() : null }
+      : { sellerConfirmed: confirmed, sellerConfirmedAt: confirmed ? new Date() : null };
+    const result = await db
+      .update(dealConfirmations)
+      .set(updates)
+      .where(eq(dealConfirmations.id, id))
+      .returning();
+    return result[0];
+  }
+
   async clearAllData(): Promise<void> {
     // Delete in order to respect foreign key constraints
+    await db.delete(dealConfirmations);
+    await db.delete(contracts);
     await db.delete(escrowTransactions);
+    await db.delete(invites);
     await db.delete(quotations);
     await db.delete(rfqs);
     await db.delete(suppliers);

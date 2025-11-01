@@ -77,9 +77,61 @@ export const suppliers = pgTable("suppliers", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
+export const invites = pgTable("invites", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  inviteCode: text("invite_code").notNull().unique(),
+  initiatorId: varchar("initiator_id").notNull().references(() => users.id),
+  initiatorType: text("initiator_type").notNull(),
+  receiverId: varchar("receiver_id").references(() => users.id),
+  receiverEmail: text("receiver_email"),
+  receiverPhone: text("receiver_phone"),
+  receiverName: text("receiver_name").notNull(),
+  dealTitle: text("deal_title").notNull(),
+  amount: text("amount").notNull(),
+  deliveryDate: text("delivery_date").notNull(),
+  paymentCondition: text("payment_condition").notNull(),
+  notes: text("notes"),
+  status: text("status").notNull().default('pending'),
+  linkToken: text("link_token").notNull().unique(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  acceptedAt: timestamp("accepted_at"),
+  expiresAt: timestamp("expires_at"),
+});
+
+export const contracts = pgTable("contracts", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  inviteId: varchar("invite_id").notNull().references(() => invites.id),
+  buyerId: varchar("buyer_id").notNull().references(() => users.id),
+  sellerId: varchar("seller_id").notNull().references(() => users.id),
+  dealTitle: text("deal_title").notNull(),
+  amount: text("amount").notNull(),
+  paymentCondition: text("payment_condition").notNull(),
+  deliveryDate: text("delivery_date").notNull(),
+  terms: text("terms").notNull(),
+  termsbn: text("termsbn").notNull(),
+  buyerSignedAt: timestamp("buyer_signed_at"),
+  sellerSignedAt: timestamp("seller_signed_at"),
+  pdfUrl: text("pdf_url"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const dealConfirmations = pgTable("deal_confirmations", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  inviteId: varchar("invite_id").notNull().references(() => invites.id),
+  contractId: varchar("contract_id").notNull().references(() => contracts.id),
+  buyerConfirmed: boolean("buyer_confirmed").notNull().default(false),
+  sellerConfirmed: boolean("seller_confirmed").notNull().default(false),
+  buyerConfirmedAt: timestamp("buyer_confirmed_at"),
+  sellerConfirmedAt: timestamp("seller_confirmed_at"),
+  deliveryProofUrl: text("delivery_proof_url"),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
 export const escrowTransactions = pgTable("escrow_transactions", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  rfqId: varchar("rfq_id").notNull().references(() => rfqs.id),
+  rfqId: varchar("rfq_id").references(() => rfqs.id),
+  inviteId: varchar("invite_id").references(() => invites.id),
   buyerId: varchar("buyer_id").notNull().references(() => users.id),
   sellerId: varchar("seller_id").notNull().references(() => users.id),
   amount: text("amount").notNull(),
@@ -124,6 +176,29 @@ export const insertEscrowTransactionSchema = createInsertSchema(escrowTransactio
   releasedAt: true,
 });
 
+export const insertInviteSchema = createInsertSchema(invites).omit({
+  id: true,
+  createdAt: true,
+  status: true,
+  acceptedAt: true,
+  receiverId: true,
+});
+
+export const insertContractSchema = createInsertSchema(contracts).omit({
+  id: true,
+  createdAt: true,
+  buyerSignedAt: true,
+  sellerSignedAt: true,
+  pdfUrl: true,
+});
+
+export const insertDealConfirmationSchema = createInsertSchema(dealConfirmations).omit({
+  id: true,
+  createdAt: true,
+  buyerConfirmedAt: true,
+  sellerConfirmedAt: true,
+});
+
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type Category = typeof categories.$inferSelect;
@@ -136,3 +211,9 @@ export type Supplier = typeof suppliers.$inferSelect;
 export type InsertSupplier = z.infer<typeof insertSupplierSchema>;
 export type EscrowTransaction = typeof escrowTransactions.$inferSelect;
 export type InsertEscrowTransaction = z.infer<typeof insertEscrowTransactionSchema>;
+export type Invite = typeof invites.$inferSelect;
+export type InsertInvite = z.infer<typeof insertInviteSchema>;
+export type Contract = typeof contracts.$inferSelect;
+export type InsertContract = z.infer<typeof insertContractSchema>;
+export type DealConfirmation = typeof dealConfirmations.$inferSelect;
+export type InsertDealConfirmation = z.infer<typeof insertDealConfirmationSchema>;
