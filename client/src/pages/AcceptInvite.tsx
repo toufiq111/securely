@@ -45,12 +45,11 @@ export default function AcceptInvite() {
   const acceptInviteMutation = useMutation({
     mutationFn: async () => {
       if (!invite) throw new Error('No invite data');
+      if (!user) throw new Error('Please log in first to accept the invite');
       
-      // Accept invite with seller details
+      // Accept invite with authenticated user's ID
       await apiRequest('POST', `/api/invites/${invite.id}/accept`, {
-        sellerEmail: sellerEmail || user?.email,
-        sellerName: sellerName || user?.name,
-        sellerCompany: sellerCompany || user?.company,
+        receiverId: user.id,
       });
     },
     onSuccess: () => {
@@ -72,12 +71,13 @@ export default function AcceptInvite() {
   });
 
   const handleAccept = () => {
-    if (!sellerEmail || !sellerName || !sellerCompany) {
+    if (!user) {
       toast({
-        title: 'Missing Information',
-        description: 'Please provide your email, name, and company name',
+        title: 'Authentication Required',
+        description: 'Please log in or sign up first to accept this invite',
         variant: 'destructive',
       });
+      navigate('/signup');
       return;
     }
     acceptInviteMutation.mutate();

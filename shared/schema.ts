@@ -182,6 +182,8 @@ export const insertInviteSchema = createInsertSchema(invites).omit({
   status: true,
   acceptedAt: true,
   receiverId: true,
+  inviteCode: true,
+  linkToken: true,
 });
 
 export const insertContractSchema = createInsertSchema(contracts).omit({
