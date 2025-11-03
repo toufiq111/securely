@@ -20,7 +20,7 @@ The backend is built with Express.js on Node.js, using TypeScript for type safet
 
 ### Data Models
 
-Core entities include Users (with roles, KYC verification, and company info), Categories, EscrowTransactions (simulating payment holding), RFQs (buyer requirements), and Quotations (seller bids). Relationships connect users to RFQs, RFQs to Quotations, and RFQs to Categories.
+Core entities include Users (with roles, KYC verification, and company info), Categories, EscrowTransactions (simulating payment holding), RFQs (buyer requirements), Quotations (seller bids), SampleRequests (free/paid sample requests from buyers), and SampleEscrows (mini-escrow for paid samples). Relationships connect users to RFQs, RFQs to Quotations and SampleRequests, and RFQs to Categories. SampleRequests link to SampleEscrows for paid samples.
 
 ### Authentication & Authorization
 
@@ -33,7 +33,7 @@ The application supports distinct journeys for Buyers (RFQ creation, quotation c
 ### Simulation vs. Real Features
 
 **Currently Simulated:** Escrow payment holding, AI trust scoring, transaction commission calculation, and payment gateway integration.
-**Fully Functional:** Escrow transaction creation and status tracking, admin escrow management, user authentication and authorization, RFQ posting and management, quotation submission, seller verification, category filtering, bilingual content, and role-based dashboards.
+**Fully Functional:** Escrow transaction creation and status tracking, admin escrow management, user authentication and authorization, RFQ posting and management, quotation submission, seller verification, category filtering, bilingual content, role-based dashboards, sample request system (free/paid samples with mini-escrow), and invite-based secure deals.
 
 ## External Dependencies
 
