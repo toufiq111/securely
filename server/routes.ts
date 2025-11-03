@@ -540,19 +540,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
       
-      // Generate unique invite code (INV-#####) and link token
-      const inviteCode = `INV-${generateInviteCode()}`;
-      const linkToken = generateToken();
-      
       // Set expiration to 30 days from now if not provided
       const expiresAt = validatedData.expiresAt 
         ? new Date(validatedData.expiresAt) 
         : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
       
+      // Storage will generate inviteCode and linkToken
       const invite = await storage.createInvite({
         ...validatedData,
-        inviteCode,
-        linkToken,
         expiresAt,
       });
       
