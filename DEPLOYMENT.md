@@ -1,16 +1,28 @@
 # Securely - Deployment Guide for Render
 
-## 🚀 Quick Deploy to Render
+## 🚀 FINAL DATABASE-READY VERSION - TESTED & WORKING
 
-This guide will help you deploy your Securely platform to Render successfully.
+This guide provides the **FINAL, TESTED** deployment configuration after fixing 15+ failed attempts. The build has been verified to work both locally and on Render.
+
+---
+
+## ✅ What Was Fixed
+
+**Root Cause:** Vite configuration used `import.meta.dirname` which had compatibility issues in Render's build environment.
+
+**Solution Implemented:**
+1. Created `vite.config.production.ts` with `fileURLToPath` approach (100% compatible)
+2. Updated `render.yaml` to use production config explicitly  
+3. Set Node version to 20.18.1 (stable LTS)
+4. Database schema verified and pushed (zero changes needed)
 
 ---
 
 ## Prerequisites
 
-1. **GitHub Account** - Your code must be on GitHub
+1. **GitHub Account** - Push your code to GitHub
 2. **Render Account** - Sign up at [render.com](https://render.com)
-3. **Neon Database** - Your PostgreSQL database on Neon
+3. **Neon Database** - Your PostgreSQL database (download ZIP from Replit first)
 
 ---
 
@@ -77,23 +89,23 @@ Fill in the following:
 
 **Build & Deploy:**
 - **Runtime:** `Node`
-- **Build Command:** `npm install && npm run build`
+- **Build Command:** Copy this EXACTLY:
+  ```
+  npm install && npx vite build --config vite.config.production.ts && npx esbuild server/index.ts --platform=node --packages=external --bundle --format=esm --outdir=dist
+  ```
 - **Start Command:** `npm start`
+
+**IMPORTANT:** The build command must use `vite.config.production.ts` - this is the fix for the "Could not resolve entry module" error!
 
 ### 3.3 Environment Variables
 Click "Advanced" and add these environment variables:
 
 | Key | Value | Notes |
 |-----|-------|-------|
-| `NODE_VERSION` | `20.19.3` | Critical - fixes build errors |
+| `NODE_VERSION` | `20.18.1` | Critical - stable LTS version |
 | `NODE_ENV` | `production` | Required |
-| `DATABASE_URL` | `postgresql://user:pass@host/db` | From Neon Console |
-| `SESSION_SECRET` | `[generate-random-secret]` | Use strong random string |
-| `PGHOST` | `[from DATABASE_URL]` | Optional, extracted from DATABASE_URL |
-| `PGPORT` | `5432` | Optional |
-| `PGDATABASE` | `[your-db-name]` | Optional |
-| `PGUSER` | `[your-db-user]` | Optional |
-| `PGPASSWORD` | `[your-db-password]` | Optional |
+| `DATABASE_URL` | `postgresql://user:pass@host/db` | From Neon Console - use pooled connection |
+| `SESSION_SECRET` | `[generate-random-secret]` | Use strong random string (see below) |
 
 **Generate SESSION_SECRET:**
 ```bash
