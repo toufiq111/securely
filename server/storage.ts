@@ -17,6 +17,10 @@ import {
   type InsertContract,
   type DealConfirmation,
   type InsertDealConfirmation,
+  type SampleRequest,
+  type InsertSampleRequest,
+  type SampleEscrow,
+  type InsertSampleEscrow,
   users,
   categories,
   rfqs,
@@ -26,6 +30,8 @@ import {
   invites,
   contracts,
   dealConfirmations,
+  sampleRequests,
+  sampleEscrows,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, desc } from "drizzle-orm";
@@ -108,6 +114,22 @@ export interface IStorage {
   getDealConfirmation(id: string): Promise<DealConfirmation | undefined>;
   getDealConfirmationByInvite(inviteId: string): Promise<DealConfirmation | undefined>;
   updateDealConfirmation(id: string, party: 'buyer' | 'seller', confirmed: boolean): Promise<DealConfirmation | undefined>;
+
+  createSampleRequest(request: InsertSampleRequest): Promise<SampleRequest>;
+  getAllSampleRequests(): Promise<SampleRequest[]>;
+  getSampleRequest(id: string): Promise<SampleRequest | undefined>;
+  getSampleRequestsByRfq(rfqId: string): Promise<SampleRequest[]>;
+  getSampleRequestsByBuyer(buyerId: string): Promise<SampleRequest[]>;
+  getSampleRequestsBySeller(sellerId: string): Promise<SampleRequest[]>;
+  updateSampleRequestStatus(id: string, status: string): Promise<SampleRequest | undefined>;
+  updateSampleRequestDispatch(id: string, trackingNumber: string, courierSlipUrl?: string): Promise<SampleRequest | undefined>;
+  confirmSampleReceived(id: string): Promise<SampleRequest | undefined>;
+  
+  createSampleEscrow(escrow: InsertSampleEscrow): Promise<SampleEscrow>;
+  getAllSampleEscrows(): Promise<SampleEscrow[]>;
+  getSampleEscrow(id: string): Promise<SampleEscrow | undefined>;
+  getSampleEscrowByRequest(sampleRequestId: string): Promise<SampleEscrow | undefined>;
+  releaseSampleEscrow(id: string): Promise<SampleEscrow | undefined>;
 
   clearAllData(): Promise<void>;
 }
@@ -366,7 +388,14 @@ export class DbStorage implements IStorage {
   }
 
   async createInvite(invite: InsertInvite): Promise<Invite> {
-    const result = await db.insert(invites).values(invite).returning();
+    const inviteCode = `INV-${Math.floor(10000 + Math.random() * 90000)}`;
+    const linkToken = crypto.randomUUID();
+    
+    const result = await db.insert(invites).values({
+      ...invite,
+      inviteCode,
+      linkToken,
+    }).returning();
     return result[0];
   }
 
@@ -547,8 +576,107 @@ export class DbStorage implements IStorage {
     return result[0];
   }
 
+  async createSampleRequest(request: InsertSampleRequest): Promise<SampleRequest> {
+    const result = await db.insert(sampleRequests).values(request).returning();
+    return result[0];
+  }
+
+  async getAllSampleRequests(): Promise<SampleRequest[]> {
+    return await db.select().from(sampleRequests).orderBy(desc(sampleRequests.createdAt));
+  }
+
+  async getSampleRequest(id: string): Promise<SampleRequest | undefined> {
+    const result = await db.select().from(sampleRequests).where(eq(sampleRequests.id, id));
+    return result[0];
+  }
+
+  async getSampleRequestsByRfq(rfqId: string): Promise<SampleRequest[]> {
+    return await db.select().from(sampleRequests).where(eq(sampleRequests.rfqId, rfqId)).orderBy(desc(sampleRequests.createdAt));
+  }
+
+  async getSampleRequestsByBuyer(buyerId: string): Promise<SampleRequest[]> {
+    return await db.select().from(sampleRequests).where(eq(sampleRequests.buyerId, buyerId)).orderBy(desc(sampleRequests.createdAt));
+  }
+
+  async getSampleRequestsBySeller(sellerId: string): Promise<SampleRequest[]> {
+    const result = await db.select().from(sampleRequests)
+      .where(and(
+        eq(sampleRequests.sellerId, sellerId)
+      ))
+      .orderBy(desc(sampleRequests.createdAt));
+    return result;
+  }
+
+  async updateSampleRequestStatus(id: string, status: string): Promise<SampleRequest | undefined> {
+    const result = await db
+      .update(sampleRequests)
+      .set({ status })
+      .where(eq(sampleRequests.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async updateSampleRequestDispatch(id: string, trackingNumber: string, courierSlipUrl?: string): Promise<SampleRequest | undefined> {
+    const result = await db
+      .update(sampleRequests)
+      .set({ 
+        status: 'dispatched',
+        trackingNumber,
+        courierSlipUrl,
+        dispatchedAt: new Date()
+      })
+      .where(eq(sampleRequests.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async confirmSampleReceived(id: string): Promise<SampleRequest | undefined> {
+    const result = await db
+      .update(sampleRequests)
+      .set({ 
+        status: 'received',
+        receivedAt: new Date()
+      })
+      .where(eq(sampleRequests.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async createSampleEscrow(escrow: InsertSampleEscrow): Promise<SampleEscrow> {
+    const result = await db.insert(sampleEscrows).values(escrow).returning();
+    return result[0];
+  }
+
+  async getAllSampleEscrows(): Promise<SampleEscrow[]> {
+    return await db.select().from(sampleEscrows).orderBy(desc(sampleEscrows.createdAt));
+  }
+
+  async getSampleEscrow(id: string): Promise<SampleEscrow | undefined> {
+    const result = await db.select().from(sampleEscrows).where(eq(sampleEscrows.id, id));
+    return result[0];
+  }
+
+  async getSampleEscrowByRequest(sampleRequestId: string): Promise<SampleEscrow | undefined> {
+    const result = await db.select().from(sampleEscrows).where(eq(sampleEscrows.sampleRequestId, sampleRequestId));
+    return result[0];
+  }
+
+  async releaseSampleEscrow(id: string): Promise<SampleEscrow | undefined> {
+    const result = await db
+      .update(sampleEscrows)
+      .set({ 
+        status: 'released',
+        releasedAt: new Date()
+      })
+      .where(eq(sampleEscrows.id, id))
+      .returning();
+    return result[0];
+  }
+
   async clearAllData(): Promise<void> {
     // Delete in order to respect foreign key constraints
+    await db.delete(sampleEscrows);
+    await db.delete(sampleRequests);
     await db.delete(dealConfirmations);
     await db.delete(contracts);
     await db.delete(escrowTransactions);
