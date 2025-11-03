@@ -796,6 +796,150 @@ The payment will be held in escrow until delivery confirmation.
     }
   });
 
+  // Sample Request routes
+  
+  // Create a sample request
+  app.post("/api/sample-requests", async (req, res) => {
+    try {
+      const { insertSampleRequestSchema } = await import("@shared/schema");
+      const requestData = insertSampleRequestSchema.parse(req.body);
+      const request = await storage.createSampleRequest(requestData);
+      
+      // If paid sample, create escrow
+      if (request.requestType === 'paid' && req.body.sampleCost && req.body.courierCost) {
+        const totalAmount = (parseFloat(req.body.sampleCost) + parseFloat(req.body.courierCost) + 50).toString();
+        const { insertSampleEscrowSchema } = await import("@shared/schema");
+        const escrowData = insertSampleEscrowSchema.parse({
+          sampleRequestId: request.id,
+          buyerId: request.buyerId,
+          sellerId: request.sellerId,
+          sampleCost: req.body.sampleCost,
+          courierCost: req.body.courierCost,
+          serviceFee: '50',
+          totalAmount,
+        });
+        await storage.createSampleEscrow(escrowData);
+      }
+      
+      res.json(request);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+  
+  // Get all sample requests (with optional filters)
+  app.get("/api/sample-requests", async (req, res) => {
+    try {
+      const { buyerId, sellerId, rfqId } = req.query;
+      
+      if (buyerId) {
+        const requests = await storage.getSampleRequestsByBuyer(buyerId as string);
+        return res.json(requests);
+      }
+      
+      if (sellerId) {
+        const requests = await storage.getSampleRequestsBySeller(sellerId as string);
+        return res.json(requests);
+      }
+      
+      if (rfqId) {
+        const requests = await storage.getSampleRequestsByRfq(rfqId as string);
+        return res.json(requests);
+      }
+      
+      const requests = await storage.getAllSampleRequests();
+      res.json(requests);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+  
+  // Get a specific sample request
+  app.get("/api/sample-requests/:id", async (req, res) => {
+    try {
+      const request = await storage.getSampleRequest(req.params.id);
+      if (!request) {
+        return res.status(404).json({ message: "Sample request not found" });
+      }
+      res.json(request);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+  
+  // Update sample request dispatch info
+  app.patch("/api/sample-requests/:id/dispatch", async (req, res) => {
+    try {
+      const { trackingNumber, courierSlipUrl } = req.body;
+      
+      if (!trackingNumber) {
+        return res.status(400).json({ message: "Tracking number is required" });
+      }
+      
+      const request = await storage.updateSampleRequestDispatch(
+        req.params.id,
+        trackingNumber,
+        courierSlipUrl
+      );
+      
+      if (!request) {
+        return res.status(404).json({ message: "Sample request not found" });
+      }
+      
+      res.json(request);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+  
+  // Confirm sample received
+  app.patch("/api/sample-requests/:id/received", async (req, res) => {
+    try {
+      const request = await storage.confirmSampleReceived(req.params.id);
+      
+      if (!request) {
+        return res.status(404).json({ message: "Sample request not found" });
+      }
+      
+      // If paid sample, release escrow
+      if (request.requestType === 'paid') {
+        const escrow = await storage.getSampleEscrowByRequest(request.id);
+        if (escrow && escrow.status === 'pending') {
+          await storage.releaseSampleEscrow(escrow.id);
+        }
+      }
+      
+      res.json(request);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+  
+  // Sample Escrow routes
+  
+  // Get all sample escrows
+  app.get("/api/sample-escrows", async (req, res) => {
+    try {
+      const escrows = await storage.getAllSampleEscrows();
+      res.json(escrows);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+  
+  // Get sample escrow by request ID
+  app.get("/api/sample-escrows/request/:requestId", async (req, res) => {
+    try {
+      const escrow = await storage.getSampleEscrowByRequest(req.params.requestId);
+      if (!escrow) {
+        return res.status(404).json({ message: "Sample escrow not found" });
+      }
+      res.json(escrow);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   const httpServer = createServer(app);
 
   return httpServer;
