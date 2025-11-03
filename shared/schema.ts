@@ -140,6 +140,38 @@ export const escrowTransactions = pgTable("escrow_transactions", {
   releasedAt: timestamp("released_at"),
 });
 
+export const sampleRequests = pgTable("sample_requests", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  rfqId: varchar("rfq_id").notNull().references(() => rfqs.id),
+  buyerId: varchar("buyer_id").notNull().references(() => users.id),
+  sellerId: varchar("seller_id").references(() => users.id),
+  requestType: text("request_type").notNull(),
+  quantity: text("quantity"),
+  deliveryAddress: text("delivery_address").notNull(),
+  courierPreference: text("courier_preference"),
+  notes: text("notes"),
+  status: text("status").notNull().default('pending'),
+  dispatchedAt: timestamp("dispatched_at"),
+  receivedAt: timestamp("received_at"),
+  trackingNumber: text("tracking_number"),
+  courierSlipUrl: text("courier_slip_url"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const sampleEscrows = pgTable("sample_escrows", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  sampleRequestId: varchar("sample_request_id").notNull().references(() => sampleRequests.id),
+  buyerId: varchar("buyer_id").notNull().references(() => users.id),
+  sellerId: varchar("seller_id").references(() => users.id),
+  sampleCost: text("sample_cost").notNull(),
+  courierCost: text("courier_cost").notNull(),
+  serviceFee: text("service_fee").notNull().default('50'),
+  totalAmount: text("total_amount").notNull(),
+  status: text("status").notNull().default('pending'),
+  releasedAt: timestamp("released_at"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
   createdAt: true,
@@ -201,6 +233,23 @@ export const insertDealConfirmationSchema = createInsertSchema(dealConfirmations
   sellerConfirmedAt: true,
 });
 
+export const insertSampleRequestSchema = createInsertSchema(sampleRequests).omit({
+  id: true,
+  createdAt: true,
+  status: true,
+  dispatchedAt: true,
+  receivedAt: true,
+  trackingNumber: true,
+  courierSlipUrl: true,
+});
+
+export const insertSampleEscrowSchema = createInsertSchema(sampleEscrows).omit({
+  id: true,
+  createdAt: true,
+  status: true,
+  releasedAt: true,
+});
+
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type Category = typeof categories.$inferSelect;
@@ -219,3 +268,7 @@ export type Contract = typeof contracts.$inferSelect;
 export type InsertContract = z.infer<typeof insertContractSchema>;
 export type DealConfirmation = typeof dealConfirmations.$inferSelect;
 export type InsertDealConfirmation = z.infer<typeof insertDealConfirmationSchema>;
+export type SampleRequest = typeof sampleRequests.$inferSelect;
+export type InsertSampleRequest = z.infer<typeof insertSampleRequestSchema>;
+export type SampleEscrow = typeof sampleEscrows.$inferSelect;
+export type InsertSampleEscrow = z.infer<typeof insertSampleEscrowSchema>;
