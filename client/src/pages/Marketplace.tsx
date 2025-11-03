@@ -8,12 +8,13 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Link } from 'wouter';
-import { Search, Package2, Building2, Shirt, Truck, Globe, Megaphone, CheckCircle2, MapPin, Calendar, CreditCard, Sparkles, Clock, MessageSquare } from 'lucide-react';
+import { Search, Package2, Building2, Shirt, Truck, Globe, Megaphone, CheckCircle2, MapPin, Calendar, CreditCard, Sparkles, Clock, MessageSquare, Gift, ShieldCheck } from 'lucide-react';
 import type { Rfq, Supplier, Category, Quotation } from '@shared/schema';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { translations } from '@/lib/translations';
 import { useAuth } from '@/contexts/AuthContext';
 import { QuotationDialog } from '@/components/QuotationDialog';
+import { SampleRequestModals } from '@/components/SampleRequestModals';
 
 const categoryIcons: Record<string, React.ComponentType<any>> = {
   'Construction': Building2,
@@ -33,6 +34,9 @@ export default function Marketplace() {
   const [supplierSearch, setSupplierSearch] = useState('');
   const [quotationDialogOpen, setQuotationDialogOpen] = useState(false);
   const [selectedRfq, setSelectedRfq] = useState<Rfq | null>(null);
+  const [sampleModalOpen, setSampleModalOpen] = useState(false);
+  const [sampleType, setSampleType] = useState<'free' | 'paid' | null>(null);
+  const [sampleRfqId, setSampleRfqId] = useState<string>('');
 
   const { data: rfqs = [], isLoading } = useQuery<Rfq[]>({
     queryKey: ['/api/rfqs/marketplace'],
@@ -92,6 +96,16 @@ export default function Marketplace() {
     }
     setSelectedRfq(rfq);
     setQuotationDialogOpen(true);
+  };
+
+  const handleRequestSample = (rfqId: string, type: 'free' | 'paid') => {
+    if (!user || user.role !== 'buyer') {
+      window.location.href = '/signup?role=buyer';
+      return;
+    }
+    setSampleRfqId(rfqId);
+    setSampleType(type);
+    setSampleModalOpen(true);
   };
 
   return (
@@ -242,23 +256,61 @@ export default function Marketplace() {
                           <span>{t.deadline}: {deadline.toLocaleDateString()}</span>
                         </div>
                       </div>
-                      <Button 
-                        size="sm" 
-                        className="w-full" 
-                        data-testid="button-submit-bid"
-                        onClick={() => handleSubmitBid(rfq)}
-                        disabled={alreadySubmitted}
-                        variant={alreadySubmitted ? "outline" : "default"}
-                      >
-                        {alreadySubmitted ? (
-                          <span className="flex items-center gap-2">
-                            <CheckCircle2 className="h-4 w-4" />
-                            {t.alreadySubmitted}
-                          </span>
-                        ) : (
-                          t.submitBid
+                      <div className="space-y-2">
+                        {user?.role === 'seller' && (
+                          <Button 
+                            size="sm" 
+                            className="w-full" 
+                            data-testid="button-submit-bid"
+                            onClick={() => handleSubmitBid(rfq)}
+                            disabled={alreadySubmitted}
+                            variant={alreadySubmitted ? "outline" : "default"}
+                          >
+                            {alreadySubmitted ? (
+                              <span className="flex items-center gap-2">
+                                <CheckCircle2 className="h-4 w-4" />
+                                {t.alreadySubmitted}
+                              </span>
+                            ) : (
+                              t.submitBid
+                            )}
+                          </Button>
                         )}
-                      </Button>
+                        {user?.role === 'buyer' && (
+                          <div className="grid grid-cols-2 gap-2">
+                            <Button 
+                              size="sm" 
+                              variant="outline"
+                              className="flex items-center gap-1"
+                              data-testid="button-request-free-sample"
+                              onClick={() => handleRequestSample(rfq.id, 'free')}
+                            >
+                              <Gift className="h-4 w-4" />
+                              Free Sample
+                            </Button>
+                            <Button 
+                              size="sm" 
+                              variant="default"
+                              className="flex items-center gap-1"
+                              data-testid="button-request-paid-sample"
+                              onClick={() => handleRequestSample(rfq.id, 'paid')}
+                            >
+                              <ShieldCheck className="h-4 w-4" />
+                              Paid Sample
+                            </Button>
+                          </div>
+                        )}
+                        {!user && (
+                          <Button 
+                            size="sm" 
+                            className="w-full" 
+                            data-testid="button-submit-bid"
+                            onClick={() => handleSubmitBid(rfq)}
+                          >
+                            {t.submitBid}
+                          </Button>
+                        )}
+                      </div>
                     </CardContent>
                   </Card>
                   );
@@ -339,6 +391,15 @@ export default function Marketplace() {
           onOpenChange={setQuotationDialogOpen}
         />
       )}
+      <SampleRequestModals
+        rfqId={sampleRfqId}
+        open={sampleModalOpen}
+        onClose={() => {
+          setSampleModalOpen(false);
+          setSampleType(null);
+        }}
+        type={sampleType}
+      />
     </div>
   );
 }
