@@ -796,20 +796,62 @@ The payment will be held in escrow until delivery confirmation.
   // Create a sample request
   app.post("/api/sample-requests", async (req, res) => {
     try {
+      // TODO: Add authentication middleware - for now using buyerId from request
+      // In production, derive buyerId from authenticated session
       const { insertSampleRequestSchema } = await import("@shared/schema");
-      const requestData = insertSampleRequestSchema.parse(req.body);
+      const { rfqId, sellerId, requestType, quantity, deliveryAddress, courierPreference, notes, sampleCost, courierCost } = req.body;
+      
+      // Validate required fields
+      if (!rfqId || !deliveryAddress || !requestType) {
+        return res.status(400).json({ message: "Missing required fields: rfqId, deliveryAddress, requestType" });
+      }
+      
+      // Verify RFQ exists and get buyer info
+      const rfq = await storage.getRfq(rfqId);
+      if (!rfq) {
+        return res.status(404).json({ message: "RFQ not found" });
+      }
+      
+      // Server-side buyerId from RFQ ownership (not from client)
+      const buyerId = rfq.buyerId;
+      
+      // Validate sellerId if provided
+      if (sellerId) {
+        const seller = await storage.getUser(sellerId);
+        if (!seller || seller.role !== 'seller') {
+          return res.status(400).json({ message: "Invalid seller ID" });
+        }
+      }
+      
+      // Validate paid sample has costs
+      if (requestType === 'paid' && (!sampleCost || !courierCost)) {
+        return res.status(400).json({ message: "Paid samples require sampleCost and courierCost" });
+      }
+      
+      // Create sample request with server-verified buyerId
+      const requestData = insertSampleRequestSchema.parse({
+        rfqId,
+        buyerId, // From RFQ ownership, not client
+        sellerId: sellerId || null,
+        requestType,
+        quantity,
+        deliveryAddress,
+        courierPreference,
+        notes,
+      });
+      
       const request = await storage.createSampleRequest(requestData);
       
       // If paid sample, create escrow
-      if (request.requestType === 'paid' && req.body.sampleCost && req.body.courierCost) {
-        const totalAmount = (parseFloat(req.body.sampleCost) + parseFloat(req.body.courierCost) + 50).toString();
+      if (request.requestType === 'paid' && sampleCost && courierCost) {
+        const totalAmount = (parseFloat(sampleCost) + parseFloat(courierCost) + 50).toString();
         const { insertSampleEscrowSchema } = await import("@shared/schema");
         const escrowData = insertSampleEscrowSchema.parse({
           sampleRequestId: request.id,
-          buyerId: request.buyerId,
+          buyerId: request.buyerId, // Already verified from RFQ
           sellerId: request.sellerId,
-          sampleCost: req.body.sampleCost,
-          courierCost: req.body.courierCost,
+          sampleCost: sampleCost,
+          courierCost: courierCost,
           serviceFee: '50',
           totalAmount,
         });

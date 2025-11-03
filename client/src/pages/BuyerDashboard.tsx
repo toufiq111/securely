@@ -329,12 +329,12 @@ export default function BuyerDashboard() {
                           </Badge>
                         </div>
                         <p className="text-sm text-muted-foreground mb-2">
-                          {invite.sellerEmail ? `Seller: ${invite.sellerEmail}` : `Code: ${invite.inviteCode}`}
+                          {invite.receiverEmail ? `Receiver: ${invite.receiverEmail}` : `Code: ${invite.inviteCode}`}
                         </p>
                         <div className="flex items-center gap-4 text-sm">
                           <span className="font-semibold text-chart-1">৳ {invite.amount}</span>
                           <span className="text-muted-foreground">
-                            Expires: {new Date(invite.expiresAt).toLocaleDateString()}
+                            Expires: {invite.expiresAt ? new Date(invite.expiresAt).toLocaleDateString() : 'N/A'}
                           </span>
                         </div>
                       </div>
@@ -360,7 +360,7 @@ export default function BuyerDashboard() {
                             </Button>
                           </>
                         )}
-                        {invite.status === 'accepted' && invite.contractId && (
+                        {invite.status === 'accepted' && (
                           <Badge variant="secondary" className="gap-1 bg-chart-1/10 text-chart-1">
                             <Shield className="h-3 w-3" />
                             Escrow Active
