@@ -1,0 +1,35 @@
+2025-11-03T22:49:57.891194703Z ==> Cloning from https://github.com/toufiq111/securely
+2025-11-03T22:49:59.300617576Z ==> Checking out commit e4eb052b6d3eceb8283978d43d7c575f3aaad45d in branch main
+2025-11-03T22:50:14.590343896Z ==> Using Node.js version 22.16.0 (default)
+2025-11-03T22:50:14.61637277Z ==> Docs on specifying a Node.js version: https://render.com/docs/node-version
+2025-11-03T22:50:16.891987428Z ==> Running build command 'npm install && npm run build'...
+2025-11-03T22:50:28.049526789Z 
+2025-11-03T22:50:28.0495542Z added 499 packages, and audited 500 packages in 11s
+2025-11-03T22:50:28.0495642Z 
+2025-11-03T22:50:28.049604161Z 67 packages are looking for funding
+2025-11-03T22:50:28.049617202Z   run `npm fund` for details
+2025-11-03T22:50:28.078587021Z 
+2025-11-03T22:50:28.078614122Z 8 vulnerabilities (3 low, 5 moderate)
+2025-11-03T22:50:28.078618512Z 
+2025-11-03T22:50:28.078623422Z To address issues that do not require attention, run:
+2025-11-03T22:50:28.078627572Z   npm audit fix
+2025-11-03T22:50:28.078631622Z 
+2025-11-03T22:50:28.078635602Z To address all issues (including breaking changes), run:
+2025-11-03T22:50:28.078640303Z   npm audit fix --force
+2025-11-03T22:50:28.078644453Z 
+2025-11-03T22:50:28.078649353Z Run `npm audit` for details.
+2025-11-03T22:50:28.276902813Z 
+2025-11-03T22:50:28.276929074Z > rest-express@1.0.0 build
+2025-11-03T22:50:28.276938274Z > vite build && esbuild server/index.ts --platform=node --packages=external --bundle --format=esm --outdir=dist
+2025-11-03T22:50:28.276943544Z 
+2025-11-03T22:50:28.510297133Z vite v5.4.20 building for production...
+2025-11-03T22:50:28.543199495Z ✓ 0 modules transformed.
+2025-11-03T22:50:28.544715844Z x Build failed in 9ms
+2025-11-03T22:50:28.544755365Z error during build:
+2025-11-03T22:50:28.544760725Z Could not resolve entry module "client/index.html".
+2025-11-03T22:50:28.544764465Z     at getRollupError (file:///opt/render/project/src/node_modules/rollup/dist/es/shared/parseAst.js:396:41)
+2025-11-03T22:50:28.544767415Z     at error (file:///opt/render/project/src/node_modules/rollup/dist/es/shared/parseAst.js:392:42)
+2025-11-03T22:50:28.544770635Z     at ModuleLoader.loadEntryModule (file:///opt/render/project/src/node_modules/rollup/dist/es/shared/node-entry.js:20086:20)
+2025-11-03T22:50:28.544774005Z     at async Promise.all (index 0)
+2025-11-03T22:50:28.596643747Z ==> Build failed 😞
+2025-11-03T22:50:28.596661548Z ==> Common ways to troubleshoot your deploy: https://render.com/docs/troubleshooting-deploys
