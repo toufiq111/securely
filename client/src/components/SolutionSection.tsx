@@ -1,7 +1,6 @@
 import { useLanguage } from '@/contexts/LanguageContext';
-import { Shield, BadgeCheck, BarChart3 } from 'lucide-react';
+import { Shield, BadgeCheck, FileText, Globe } from 'lucide-react';
 import { Card } from '@/components/ui/card';
-import solutionImage from '@assets/generated_images/Secure_payment_flow_illustration_1ac7d1a5.png';
 
 export default function SolutionSection() {
   const { t } = useLanguage();
@@ -18,9 +17,14 @@ export default function SolutionSection() {
       description: t.solution.feature2Desc,
     },
     {
-      icon: BarChart3,
+      icon: FileText,
       title: t.solution.feature3Title,
       description: t.solution.feature3Desc,
+    },
+    {
+      icon: Globe,
+      title: t.solution.feature4Title,
+      description: t.solution.feature4Desc,
     },
   ];
 
@@ -34,15 +38,7 @@ export default function SolutionSection() {
           </p>
         </div>
 
-        <div className="mb-16">
-          <img
-            src={solutionImage}
-            alt="Solution illustration"
-            className="w-full max-w-3xl mx-auto rounded-lg shadow-lg"
-          />
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {features.map((feature, index) => (
             <Card
               key={index}

@@ -1,0 +1,184 @@
+You are an expert full-stack engineer and product designer working on an existing production codebase in this Replit workspace.
+
+This project is **Securely**, a B2B payment security + escrow platform for Bangladesh. The product already has:
+- Buyer dashboard: RFQs, Secure Payment Invites, “Post New RFQ”, “Start Secure Payment”.
+- Seller dashboard: RFQs open for bidding, “Submit Quotation” modal, Secure Payment Invites, KYC/verification page.
+- Top navbar: Home, Marketplace, Why Securely, About Us, Contact, language toggle, user profile + Logout.
+
+My Replit credits are very limited, so:
+- DO NOT change the backend APIs, database models, auth, or payment logic.
+- DO NOT add heavy dependencies, video, real KYC integrations, or complex new flows.
+- Make **minimal, surgical FRONT-END + COPY changes only**, focused on investor-ready polish.
+
+Your goals:
+
+==================================
+GOAL 1 – PUBLIC HOME PAGE: CLEAR STORY FOR INVESTORS
+==================================
+
+On the public **Home** page, keep the existing layout but improve the top sections so any visitor (or investor) instantly understands Securely.
+
+1) HERO SECTION (TOP OF HOME)
+Create or refine a hero section with:
+- Headline:
+  **“Secure B2B Payments with Escrow Protection in Bangladesh”**
+- Subheadline:
+  **“Securely holds your business payments in escrow until goods or services are delivered – protecting both buyers and suppliers from delays, fraud, and disputes.”**
+- Two buttons:
+  - Primary: **“Start a Secure Deal”** (link to signup or buyer dashboard, whichever already exists)
+  - Secondary: **“Explore Marketplace”** (link to marketplace page)
+- Small trust caption under buttons:
+  **“Built for importers, exporters, contractors, agencies, and SMEs.”**
+
+Use simple, existing styling (no new design system, no heavy images). A two-column layout with text on the left and a simple illustration/gradient/card layout on the right is enough.
+
+2) “WHY SECURELY” SECTION (JUST BELOW HERO)
+Add a short section with 3–4 value cards (simple icons or text only), for example:
+
+- **Escrow for every deal**
+  Payments are held safely until both parties confirm delivery.
+
+- **Verified businesses**
+  Sellers submit trade license, TIN/BIN, and ID documents for verification.
+
+- **RFQs + payments in one place**
+  Buyers can post requirements, receive bids, and pay securely.
+
+- **Designed for Bangladesh trade**
+  Built for construction, import/export, manufacturing, and service contracts.
+
+Use concise copy and existing typography.
+
+3) “HOW SECURELY WORKS” SECTION
+Add a simple 4-step explanation (no complex animation):
+
+1. Buyer posts RFQ or invites a seller for a secure deal.
+2. Buyer and seller agree on price, delivery, and terms.
+3. Buyer pays into Securely’s escrow (or initiates secure payment).
+4. Seller delivers; once the buyer confirms, payment is released.
+
+This should just be a clean, readable component, not a new backend flow.
+
+4) SMALL “FOR INVESTORS & PARTNERS” TEXT BLOCK
+At the bottom of the Home page (or near About Us), add a short paragraph:
+
+“Securely is building digital escrow and B2B payment security for Bangladesh and South Asia, starting with high-value trade in construction, import/export, and services. Our roadmap includes automated risk scoring and optional live video verification for high-value deals (future phase, not active yet).”
+
+Text only, no functional change.
+
+==================================
+GOAL 2 – TOP NAVIGATION CLEANUP
+==================================
+
+- Ensure the top navbar consistently shows:
+  **Home | Marketplace | Why Securely | About Us | Contact**
+  plus the language toggle and user profile/logout when logged in.
+- When inside a dashboard, keep the navbar, but also show a clear page title under it:
+  - On buyer pages: “Buyer Dashboard”
+  - On seller pages: “Seller Dashboard”
+This is just visual/context clarification; do not change routes.
+
+==================================
+GOAL 3 – BUYER DASHBOARD COPY & EMPTY STATES
+==================================
+
+On the **Buyer Dashboard**:
+
+1) CARD LABELS
+Keep the three cards but improve their clarity by adding short subtitles:
+
+- **Total RFQs**
+  Subtitle: “All RFQs you have posted.”
+
+- **Awarded Deals**
+  Subtitle: “RFQs where you selected a seller’s quotation.”
+
+- **Active RFQs**
+  Subtitle: “Open RFQs currently receiving bids.”
+
+Do NOT change the underlying data logic or queries, only the labels/subtitles.
+
+2) EMPTY STATES
+When there is no data, show human-friendly messages instead of a blank area:
+
+- Under “My RFQs” when empty:
+  “You haven’t posted any RFQs yet. Click ‘Post New RFQ’ to request quotations from suppliers.”
+
+- Under “Secure Payment Invites” when empty:
+  “No secure deals yet. Use ‘Start Secure Payment’ to invite a seller and protect your next transaction with escrow.”
+
+Again, only front-end conditional text.
+
+3) “START SECURE PAYMENT” PAGE
+At the top of this page, keep or slightly refine the info box so it clearly explains escrow:
+“Enter your deal details and seller information. We’ll send a secure invite link. Payment is held in escrow until both buyer and seller confirm delivery.”
+
+No backend changes, only text.
+
+==================================
+GOAL 4 – SELLER DASHBOARD & VERIFICATION
+==================================
+
+On the **Seller Dashboard**:
+
+1) TOP VERIFICATION BANNER
+Keep the existing banner but make the message very clear:
+
+“Your account is not verified. Upload your KYC documents to become a Verified Seller and unlock higher-value deals and the blue verification badge.”
+
+Button text: keep **“Verify Now”**.
+
+2) RFQ LIST CLARITY
+For each RFQ in “Available RFQs (Open for Bidding)”, ensure the card visibly shows:
+- Title
+- Category/tag
+- Quantity
+- Budget
+- Deadline
+- Posted by (buyer name/company if available)
+
+This is presentation only; do not change the data source.
+
+3) SUBMIT QUOTATION MODAL
+Keep existing fields (price, delivery time, note). Just make placeholders clear, such as:
+- Price placeholder: “e.g., ৳245,000”
+- Delivery time: “e.g., 10 days”
+
+Do NOT add new database fields here.
+
+4) SELLER VERIFICATION PAGE
+Keep all existing KYC fields (Trade License, TIN/BIN, NID, business address, proof, logo). At the top of the form, add a simple 3-step text:
+
+1. Submit your business documents.
+2. Securely team reviews your application.
+3. Your account becomes a Verified Seller with a blue badge.
+
+At the bottom “Requirements” list, add one sentence about privacy:
+“Your documents are stored securely and used only for business verification.”
+
+Do NOT implement actual live video verification now. If needed, add a tiny note:
+“Future feature: optional live video verification for high-value deals (not active yet).”
+
+==================================
+GOAL 5 – VISUAL TRUST, NO HEAVY CHANGES
+==================================
+
+- If the design already has a style for badges, use it to show a small “Verified Seller” label anywhere appropriate when the seller is marked verified in existing logic. If such logic does not already exist, do NOT implement it now; just leave the page copy as is.
+- Ensure primary buttons use a consistent style (same color, border radius, hover state) across:
+  - “Post New RFQ”
+  - “Start Secure Payment”
+  - “Submit Quotation”
+  - “Submit for Verification”
+
+No new dependencies, no new layouts that require major refactor.
+
+==================================
+FINAL CONSTRAINTS
+==================================
+
+- Do NOT modify database schemas, migrations, or backend routes.
+- Do NOT add new npm packages unless absolutely necessary (and avoid anything heavy).
+- Keep all existing functionality (login, dashboards, forms, flows) working exactly as before.
+- Focus on small, contained front-end and copy edits that make the product look clean, professional, and investor-ready.
+
+After making these changes, ensure the project still runs correctly in this Replit environment.

@@ -1,5 +1,5 @@
 import { useLanguage } from '@/contexts/LanguageContext';
-import { FileText, Users, Lock, Truck, CheckCircle } from 'lucide-react';
+import { FileText, Handshake, Shield, CheckCircle } from 'lucide-react';
 
 export default function HowItWorksSection() {
   const { t } = useLanguage();
@@ -11,24 +11,19 @@ export default function HowItWorksSection() {
       description: t.howItWorks.step1Desc,
     },
     {
-      icon: Users,
+      icon: Handshake,
       title: t.howItWorks.step2,
       description: t.howItWorks.step2Desc,
     },
     {
-      icon: Lock,
+      icon: Shield,
       title: t.howItWorks.step3,
       description: t.howItWorks.step3Desc,
     },
     {
-      icon: Truck,
+      icon: CheckCircle,
       title: t.howItWorks.step4,
       description: t.howItWorks.step4Desc,
-    },
-    {
-      icon: CheckCircle,
-      title: t.howItWorks.step5,
-      description: t.howItWorks.step5Desc,
     },
   ];
 
@@ -42,7 +37,7 @@ export default function HowItWorksSection() {
         <div className="relative">
           <div className="hidden lg:block absolute top-1/2 left-0 right-0 h-0.5 bg-border -translate-y-1/2" style={{ top: '80px' }} />
 
-          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             {steps.map((step, index) => (
               <div key={index} className="relative" data-testid={`step-${index + 1}`}>
                 <div className="bg-background border-2 rounded-lg p-6 text-center hover-elevate active-elevate-2 relative z-10">
