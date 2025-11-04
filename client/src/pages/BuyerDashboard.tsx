@@ -156,9 +156,9 @@ export default function BuyerDashboard() {
   });
 
   const stats = [
-    { label: 'Total RFQs', value: rfqs?.length || 0, icon: FileText },
-    { label: 'Awarded Deals', value: rfqs?.filter(r => r.status === 'awarded').length || 0, icon: Package },
-    { label: 'Active RFQs', value: rfqs?.filter(r => r.status === 'open').length || 0, icon: CheckCircle2 },
+    { label: 'Total RFQs', subtitle: 'All your posted requirements', value: rfqs?.length || 0, icon: FileText },
+    { label: 'Awarded Deals', subtitle: 'Projects funded via escrow', value: rfqs?.filter(r => r.status === 'awarded').length || 0, icon: Package },
+    { label: 'Active RFQs', subtitle: 'Receiving quotes now', value: rfqs?.filter(r => r.status === 'open').length || 0, icon: CheckCircle2 },
   ];
 
   const handleSubmitRFQ = () => {
@@ -260,7 +260,8 @@ export default function BuyerDashboard() {
                   <stat.icon className="h-8 w-8 text-chart-1" />
                   <span className="text-3xl font-bold">{stat.value}</span>
                 </div>
-                <p className="text-sm text-muted-foreground font-medium">{stat.label}</p>
+                <p className="text-sm font-medium">{stat.label}</p>
+                <p className="text-xs text-muted-foreground mt-1">{stat.subtitle}</p>
                 {index === 2 && rfqs && rfqs.length > 0 && (
                   <Progress value={(stat.value / rfqs.length) * 100} className="mt-3 h-2 bg-muted" data-testid="progress-active-rfqs" />
                 )}
@@ -301,7 +302,11 @@ export default function BuyerDashboard() {
                 ))}
               </div>
             ) : (
-              <p className="text-muted-foreground">No RFQs posted yet. Click "Post New RFQ" to get started!</p>
+              <div className="text-center py-8">
+                <FileText className="h-12 w-12 mx-auto text-muted-foreground mb-3" />
+                <p className="text-muted-foreground mb-1 font-medium">No RFQs posted yet</p>
+                <p className="text-sm text-muted-foreground">Post a requirement to receive competitive quotes from verified sellers</p>
+              </div>
             )}
           </Card>
 
