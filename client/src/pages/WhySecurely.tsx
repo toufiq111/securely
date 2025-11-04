@@ -1,195 +1,204 @@
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { translations } from '@/lib/translations';
 import { Card } from '@/components/ui/card';
-import { AlertCircle, CheckCircle2, DollarSign, TrendingUp, Users, Shield, Globe, Building2 } from 'lucide-react';
+import { ShieldCheck, Users, FileText, HelpCircle, DollarSign } from 'lucide-react';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion';
 
 export default function WhySecurely() {
+  const { language } = useLanguage();
+  const t = translations[language];
+
   return (
     <div className="flex flex-col min-h-screen">
       <Navbar />
-      <main className="flex-1 bg-muted/30">
-        <div className="max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="text-center mb-12">
-            <h1 className="text-4xl md:text-5xl font-bold mb-4">Why Securely</h1>
-            <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-              Revolutionizing B2B payments in Bangladesh through trust, transparency, and technology
+      <main className="flex-1 bg-background">
+        {/* Hero Section */}
+        <section className="py-16 bg-muted/30">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h1 className="text-4xl md:text-5xl font-bold mb-6" data-testid="title-why-securely">
+              {t.whySecurely.title}
+            </h1>
+            <p className="text-xl text-muted-foreground" data-testid="text-why-subtitle">
+              {t.whySecurely.subtitle}
             </p>
           </div>
+        </section>
 
-          {/* Problem Section */}
-          <Card className="p-8 mb-8">
-            <div className="flex items-center gap-3 mb-6">
-              <AlertCircle className="h-8 w-8 text-destructive" />
-              <h2 className="text-3xl font-bold">The Problem</h2>
-            </div>
-            <div className="grid md:grid-cols-3 gap-6">
-              <div className="space-y-2">
-                <h3 className="font-semibold text-lg text-destructive">Delayed Payments</h3>
-                <p className="text-muted-foreground">
-                  B2B payments in Bangladesh are delayed by 1-12 months on average, crippling cash flow for suppliers and small businesses.
-                </p>
-              </div>
-              <div className="space-y-2">
-                <h3 className="font-semibold text-lg text-destructive">Disputes & Fraud</h3>
-                <p className="text-muted-foreground">
-                  Lack of formal contracts and verification leads to frequent disputes, payment defaults, and fraud in supplier relationships.
-                </p>
-              </div>
-              <div className="space-y-2">
-                <h3 className="font-semibold text-lg text-destructive">Cash Culture</h3>
-                <p className="text-muted-foreground">
-                  Over 70% of B2B transactions still rely on cash or informal agreements, limiting business growth and financial inclusion.
-                </p>
-              </div>
-            </div>
-          </Card>
+        {/* Built For Section */}
+        <section className="py-16 bg-background">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 className="text-3xl md:text-4xl font-bold mb-6 text-center" data-testid="title-built-for">
+              {t.builtFor.title}
+            </h2>
+            <p className="text-lg text-muted-foreground mb-4" data-testid="text-built-for-p1">
+              {t.builtFor.p1}
+            </p>
+            <p className="text-lg font-semibold mb-3" data-testid="text-built-for-p2">
+              {t.builtFor.p2}
+            </p>
+            <ul className="list-disc list-inside space-y-2 mb-6 text-muted-foreground" data-testid="list-industries">
+              {t.builtFor.industries.map((industry: string, index: number) => (
+                <li key={index} className="ml-4">{industry}</li>
+              ))}
+            </ul>
+            <p className="text-lg text-muted-foreground italic" data-testid="text-built-for-p3">
+              {t.builtFor.p3}
+            </p>
+          </div>
+        </section>
 
-          {/* Solution Section */}
-          <Card className="p-8 mb-8 border-2 border-chart-1/30">
-            <div className="flex items-center gap-3 mb-6">
-              <CheckCircle2 className="h-8 w-8 text-chart-1" />
-              <h2 className="text-3xl font-bold">Our Solution</h2>
-            </div>
-            <div className="grid md:grid-cols-2 gap-8">
-              <div className="space-y-4">
-                <div className="flex items-start gap-3">
-                  <Shield className="h-6 w-6 text-chart-1 mt-1 flex-shrink-0" />
-                  <div>
-                    <h3 className="font-semibold text-lg mb-1">Digital Contracts + Verified RFQs</h3>
-                    <p className="text-muted-foreground">
-                      Every transaction begins with a formal RFQ and verified quotations, creating a digital paper trail that protects both parties.
-                    </p>
-                  </div>
+        {/* Protection Section */}
+        <section className="py-16 bg-muted/30">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 className="text-3xl md:text-4xl font-bold mb-12 text-center" data-testid="title-protection">
+              {t.protection.title}
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+              {/* For Buyers */}
+              <Card className="p-8">
+                <div className="flex items-center gap-3 mb-6">
+                  <ShieldCheck className="h-8 w-8 text-chart-1" />
+                  <h3 className="text-2xl font-bold" data-testid="title-for-buyers">{t.protection.buyersTitle}</h3>
                 </div>
-                <div className="flex items-start gap-3">
-                  <DollarSign className="h-6 w-6 text-chart-1 mt-1 flex-shrink-0" />
-                  <div>
-                    <h3 className="font-semibold text-lg mb-1">Escrow Simulation</h3>
-                    <p className="text-muted-foreground">
-                      Our platform simulates escrow-like workflows, ensuring payment assurance once deals are awarded to sellers.
-                    </p>
-                  </div>
-                </div>
-              </div>
-              <div className="space-y-4">
-                <div className="flex items-start gap-3">
-                  <Users className="h-6 w-6 text-chart-1 mt-1 flex-shrink-0" />
-                  <div>
-                    <h3 className="font-semibold text-lg mb-1">AI-Powered KYC Verification</h3>
-                    <p className="text-muted-foreground">
-                      Our AI system uses OCR and pattern recognition to verify every seller's KYC documents (Trade License, TIN/BIN, NID). The platform detects fake IDs, mismatched data, and automates risk scoring to ensure every seller is genuine. Verified badges create a premium marketplace for reliable suppliers.
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <Building2 className="h-6 w-6 text-chart-1 mt-1 flex-shrink-0" />
-                  <div>
-                    <h3 className="font-semibold text-lg mb-1">Dispute Resolution Workflow</h3>
-                    <p className="text-muted-foreground">
-                      Built-in arbitration and dispute handling mechanisms ensure fair outcomes when conflicts arise.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </Card>
+                <ul className="space-y-4" data-testid="list-buyers-points">
+                  {t.protection.buyersPoints.map((point: string, index: number) => (
+                    <li key={index} className="flex items-start gap-3">
+                      <div className="mt-1 rounded-full bg-chart-1/10 p-1">
+                        <div className="h-2 w-2 rounded-full bg-chart-1" />
+                      </div>
+                      <span className="text-muted-foreground">{point}</span>
+                    </li>
+                  ))}
+                </ul>
+              </Card>
 
-          {/* Business Model */}
-          <Card className="p-8 mb-8">
-            <div className="flex items-center gap-3 mb-6">
-              <DollarSign className="h-8 w-8 text-primary" />
-              <h2 className="text-3xl font-bold">Business Model</h2>
+              {/* For Sellers */}
+              <Card className="p-8">
+                <div className="flex items-center gap-3 mb-6">
+                  <Users className="h-8 w-8 text-primary" />
+                  <h3 className="text-2xl font-bold" data-testid="title-for-sellers">{t.protection.sellersTitle}</h3>
+                </div>
+                <ul className="space-y-4" data-testid="list-sellers-points">
+                  {t.protection.sellersPoints.map((point: string, index: number) => (
+                    <li key={index} className="flex items-start gap-3">
+                      <div className="mt-1 rounded-full bg-primary/10 p-1">
+                        <div className="h-2 w-2 rounded-full bg-primary" />
+                      </div>
+                      <span className="text-muted-foreground">{point}</span>
+                    </li>
+                  ))}
+                </ul>
+              </Card>
             </div>
-            <div className="grid md:grid-cols-3 gap-6">
-              <div className="text-center p-6 bg-muted/50 rounded-lg">
-                <div className="text-4xl font-bold text-chart-1 mb-2">0.8% - 2%</div>
-                <h3 className="font-semibold mb-2">Transaction Commission</h3>
-                <p className="text-sm text-muted-foreground">
-                  We charge a small percentage on each secured transaction, scaled by deal size and risk level.
-                </p>
-              </div>
-              <div className="text-center p-6 bg-muted/50 rounded-lg">
-                <div className="text-4xl font-bold text-chart-1 mb-2">৳5K - ৳50K</div>
-                <h3 className="font-semibold mb-2">Seller Verification Subscription</h3>
-                <p className="text-sm text-muted-foreground">
-                  Monthly/annual fees for verified seller badges and enhanced marketplace visibility.
-                </p>
-              </div>
-              <div className="text-center p-6 bg-muted/50 rounded-lg">
-                <div className="text-4xl font-bold text-chart-1 mb-2">Arbitration</div>
-                <h3 className="font-semibold mb-2">Dispute Resolution Fees</h3>
-                <p className="text-sm text-muted-foreground">
-                  Professional arbitration services for complex disputes, ensuring fair outcomes.
-                </p>
-              </div>
-            </div>
-          </Card>
+          </div>
+        </section>
 
-          {/* Traction */}
-          <Card className="p-8 mb-8 bg-chart-1/5">
-            <div className="flex items-center gap-3 mb-6">
-              <TrendingUp className="h-8 w-8 text-chart-1" />
-              <h2 className="text-3xl font-bold">Traction</h2>
-            </div>
-            <div className="space-y-4">
-              <p className="text-lg">
-                <strong className="text-chart-1">Platform Ready for Pilot:</strong> Fully functional MVP with comprehensive RFQ marketplace, verified seller system, and award workflows.
-              </p>
-              <p className="text-lg">
-                <strong className="text-chart-1">Target Industries:</strong> Construction, garments & textiles, media & advertising, trading & distribution, transport & logistics, and export/import sectors.
-              </p>
-              <p className="text-lg">
-                <strong className="text-chart-1">Early Pipeline:</strong> In discussions with 50+ construction suppliers in Dhaka, 20+ garment exporters in Narayanganj, and media production houses in Chattogram.
-              </p>
-            </div>
-          </Card>
+        {/* Disputes Section */}
+        <section className="py-16 bg-background">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 className="text-3xl md:text-4xl font-bold mb-4 text-center" data-testid="title-disputes">
+              {t.disputes.title}
+            </h2>
+            <h3 className="text-xl font-semibold text-center text-primary mb-6" data-testid="subtitle-disputes">
+              {t.disputes.subtitle}
+            </h3>
+            <p className="text-lg text-muted-foreground mb-6" data-testid="text-disputes-description">
+              {t.disputes.description}
+            </p>
+            <p className="text-lg font-semibold mb-4" data-testid="text-with-securely">
+              {t.disputes.withSecurely}
+            </p>
+            <ul className="space-y-3 mb-6" data-testid="list-dispute-points">
+              {t.disputes.points.map((point: string, index: number) => (
+                <li key={index} className="flex items-start gap-3">
+                  <div className="mt-1 rounded-full bg-chart-1/10 p-1">
+                    <div className="h-2 w-2 rounded-full bg-chart-1" />
+                  </div>
+                  <span className="text-muted-foreground">{point}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
 
-          {/* Future Vision */}
-          <Card className="p-8">
-            <div className="flex items-center gap-3 mb-6">
-              <Globe className="h-8 w-8 text-primary" />
-              <h2 className="text-3xl font-bold">Future Vision</h2>
+        {/* Pricing Section */}
+        <section className="py-16 bg-muted/30">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 className="text-3xl md:text-4xl font-bold mb-12 text-center" data-testid="title-pricing">
+              {t.pricing.title}
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              {/* Card 1 */}
+              <Card className="p-8 text-center hover-elevate">
+                <DollarSign className="h-12 w-12 text-chart-1 mx-auto mb-4" />
+                <h3 className="text-xl font-bold mb-2" data-testid="title-pricing-card1">{t.pricing.card1Title}</h3>
+                <div className="text-3xl font-bold text-chart-1 mb-4">{t.pricing.card1Desc}</div>
+                <p className="text-sm text-muted-foreground">{t.pricing.card1Sub}</p>
+              </Card>
+
+              {/* Card 2 */}
+              <Card className="p-8 text-center hover-elevate">
+                <ShieldCheck className="h-12 w-12 text-primary mx-auto mb-4" />
+                <h3 className="text-xl font-bold mb-2" data-testid="title-pricing-card2">{t.pricing.card2Title}</h3>
+                <div className="text-3xl font-bold text-primary mb-4">{t.pricing.card2Desc}</div>
+                <p className="text-sm text-muted-foreground">{t.pricing.card2Sub}</p>
+              </Card>
+
+              {/* Card 3 */}
+              <Card className="p-8 text-center hover-elevate">
+                <FileText className="h-12 w-12 text-primary mx-auto mb-4" />
+                <h3 className="text-xl font-bold mb-2" data-testid="title-pricing-card3">{t.pricing.card3Title}</h3>
+                <div className="text-3xl font-bold text-primary mb-4">{t.pricing.card3Desc}</div>
+                <p className="text-sm text-muted-foreground">{t.pricing.card3Sub}</p>
+              </Card>
             </div>
-            <div className="grid md:grid-cols-2 gap-6">
-              <div className="space-y-3">
-                <h3 className="font-semibold text-lg flex items-center gap-2">
-                  <CheckCircle2 className="h-5 w-5 text-chart-1" />
-                  International Trade Assurance
-                </h3>
-                <p className="text-muted-foreground pl-7">
-                  Expand to cross-border B2B transactions with LC integration, helping Bangladeshi exporters and importers trade safely with global partners.
-                </p>
-              </div>
-              <div className="space-y-3">
-                <h3 className="font-semibold text-lg flex items-center gap-2">
-                  <CheckCircle2 className="h-5 w-5 text-chart-1" />
-                  Bank & MFS Partnerships
-                </h3>
-                <p className="text-muted-foreground pl-7">
-                  Integration with major banks and mobile financial services (bKash, Nagad, Rocket) for seamless payment flows and working capital financing.
-                </p>
-              </div>
-              <div className="space-y-3">
-                <h3 className="font-semibold text-lg flex items-center gap-2">
-                  <CheckCircle2 className="h-5 w-5 text-chart-1" />
-                  Supply Chain Financing
-                </h3>
-                <p className="text-muted-foreground pl-7">
-                  Partner with financial institutions to offer invoice financing and supply chain credit to verified sellers based on transaction history.
-                </p>
-              </div>
-              <div className="space-y-3">
-                <h3 className="font-semibold text-lg flex items-center gap-2">
-                  <CheckCircle2 className="h-5 w-5 text-chart-1" />
-                  AI-Powered Matching
-                </h3>
-                <p className="text-muted-foreground pl-7">
-                  Machine learning algorithms to match RFQs with the most suitable verified suppliers based on pricing, delivery history, and quality ratings.
-                </p>
-              </div>
+          </div>
+        </section>
+
+        {/* FAQ Section */}
+        <section className="py-16 bg-background">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex items-center justify-center gap-3 mb-12">
+              <HelpCircle className="h-8 w-8 text-primary" />
+              <h2 className="text-3xl md:text-4xl font-bold" data-testid="title-faq">
+                {t.whyFaq.title}
+              </h2>
             </div>
-          </Card>
-        </div>
+            <Accordion type="single" collapsible className="w-full space-y-4">
+              <AccordionItem value="q1" data-testid="faq-item-1">
+                <AccordionTrigger className="text-left font-semibold">{t.whyFaq.q1}</AccordionTrigger>
+                <AccordionContent className="text-muted-foreground">{t.whyFaq.a1}</AccordionContent>
+              </AccordionItem>
+              <AccordionItem value="q2" data-testid="faq-item-2">
+                <AccordionTrigger className="text-left font-semibold">{t.whyFaq.q2}</AccordionTrigger>
+                <AccordionContent className="text-muted-foreground">{t.whyFaq.a2}</AccordionContent>
+              </AccordionItem>
+              <AccordionItem value="q3" data-testid="faq-item-3">
+                <AccordionTrigger className="text-left font-semibold">{t.whyFaq.q3}</AccordionTrigger>
+                <AccordionContent className="text-muted-foreground">{t.whyFaq.a3}</AccordionContent>
+              </AccordionItem>
+              <AccordionItem value="q4" data-testid="faq-item-4">
+                <AccordionTrigger className="text-left font-semibold">{t.whyFaq.q4}</AccordionTrigger>
+                <AccordionContent className="text-muted-foreground">{t.whyFaq.a4}</AccordionContent>
+              </AccordionItem>
+              <AccordionItem value="q5" data-testid="faq-item-5">
+                <AccordionTrigger className="text-left font-semibold">{t.whyFaq.q5}</AccordionTrigger>
+                <AccordionContent className="text-muted-foreground">{t.whyFaq.a5}</AccordionContent>
+              </AccordionItem>
+              <AccordionItem value="q6" data-testid="faq-item-6">
+                <AccordionTrigger className="text-left font-semibold">{t.whyFaq.q6}</AccordionTrigger>
+                <AccordionContent className="text-muted-foreground">{t.whyFaq.a6}</AccordionContent>
+              </AccordionItem>
+            </Accordion>
+          </div>
+        </section>
       </main>
       <Footer />
     </div>
