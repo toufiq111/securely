@@ -140,6 +140,43 @@ export default function SellerVerification() {
             </p>
           </div>
 
+          {!isSubmitted && (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+              <Card className="p-6 text-center">
+                <div className="bg-primary/10 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <Upload className="h-6 w-6 text-primary" />
+                </div>
+                <div className="text-2xl font-bold text-primary mb-2">1</div>
+                <h3 className="font-semibold mb-2">Upload Documents</h3>
+                <p className="text-sm text-muted-foreground">
+                  Submit trade license, NID, TIN/BIN certificate, and business proof
+                </p>
+              </Card>
+
+              <Card className="p-6 text-center">
+                <div className="bg-primary/10 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <Clock className="h-6 w-6 text-primary" />
+                </div>
+                <div className="text-2xl font-bold text-primary mb-2">2</div>
+                <h3 className="font-semibold mb-2">Admin Review</h3>
+                <p className="text-sm text-muted-foreground">
+                  Our team verifies authenticity within 2-3 business days
+                </p>
+              </Card>
+
+              <Card className="p-6 text-center">
+                <div className="bg-chart-1/10 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <CheckCircle2 className="h-6 w-6 text-chart-1" />
+                </div>
+                <div className="text-2xl font-bold text-chart-1 mb-2">3</div>
+                <h3 className="font-semibold mb-2">Get Verified Badge</h3>
+                <p className="text-sm text-muted-foreground">
+                  Rank higher, win more bids, access escrow-backed deals
+                </p>
+              </Card>
+            </div>
+          )}
+
           {isSubmitted && (
             <Card className="mb-6">
               <CardHeader>
