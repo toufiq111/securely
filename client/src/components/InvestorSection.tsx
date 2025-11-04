@@ -211,6 +211,40 @@ export default function InvestorSection() {
             </div>
           </Card>
         </motion.div>
+
+        {/* Investor Section */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
+          transition={{ duration: 0.6, delay: 1 }}
+          className="mt-20"
+        >
+          <Card className="p-8 bg-gradient-to-br from-background to-accent/10 border-primary/20" data-testid="investor-section">
+            <h3 className="text-2xl font-bold mb-2 text-center">{t.investor.title}</h3>
+            <p className="text-lg text-muted-foreground text-center mb-8">{t.investor.subtitle}</p>
+            
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+              <div className="p-4 bg-background rounded-lg border border-border" data-testid="revenue-commission">
+                <h4 className="font-semibold text-primary mb-2">{t.investor.revenue1Title}</h4>
+                <p className="text-sm text-muted-foreground">{t.investor.revenue1Desc}</p>
+              </div>
+              <div className="p-4 bg-background rounded-lg border border-border" data-testid="revenue-subscription">
+                <h4 className="font-semibold text-primary mb-2">{t.investor.revenue2Title}</h4>
+                <p className="text-sm text-muted-foreground">{t.investor.revenue2Desc}</p>
+              </div>
+              <div className="p-4 bg-background rounded-lg border border-border" data-testid="revenue-licensing">
+                <h4 className="font-semibold text-primary mb-2">{t.investor.revenue3Title}</h4>
+                <p className="text-sm text-muted-foreground">{t.investor.revenue3Desc}</p>
+              </div>
+            </div>
+
+            <div className="p-6 bg-primary/5 rounded-lg border border-primary/20" data-testid="market-opportunity">
+              <h4 className="font-semibold text-lg mb-3">{t.investor.marketTitle}</h4>
+              <p className="text-muted-foreground leading-relaxed mb-4">{t.investor.marketDesc}</p>
+              <p className="text-sm font-medium text-primary italic">{t.investor.ctaText}</p>
+            </div>
+          </Card>
+        </motion.div>
       </div>
     </section>
   );
