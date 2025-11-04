@@ -9,10 +9,11 @@ export const translations = {
       signup: 'Sign Up',
     },
     hero: {
-      headline: 'Get paid safely for every B2B deal.',
+      headline: 'The safest way to do business.',
+      headlineBangla: 'ব্যবসা করার সবচেয়ে নিরাপদ উপায়',
       subheadline: 'Securely protects payments between businesses in Bangladesh with digital escrow. Funds are held safely until goods or services are delivered — so buyers and suppliers can work together without fear of delays or fraud.',
-      postRequirement: 'Create Free Account',
-      becomeSeller: 'See How It Works',
+      primaryCTA: 'Start as Buyer / Seller',
+      secondaryCTA: 'See How Securely Works',
       trustLine: 'No setup fees. No long contracts. Just safer business payments.',
       trustStats: {
         businesses: '500+ Verified Businesses',
@@ -368,10 +369,11 @@ export const translations = {
       signup: 'সাইন আপ',
     },
     hero: {
-      headline: 'প্রতিটি B2B চুক্তির জন্য নিরাপদে অর্থ পান।',
+      headline: 'ব্যবসা করার সবচেয়ে নিরাপদ উপায়',
+      headlineBangla: 'ব্যবসা করার সবচেয়ে নিরাপদ উপায়',
       subheadline: 'Securely ডিজিটাল এসক্রো দিয়ে বাংলাদেশের ব্যবসার মধ্যে পেমেন্ট সুরক্ষিত করে। পণ্য বা সেবা সরবরাহ না হওয়া পর্যন্ত টাকা নিরাপদে রাখা হয় — যাতে ক্রেতা এবং সরবরাহকারীরা বিলম্ব বা প্রতারণার ভয় ছাড়াই একসাথে কাজ করতে পারে।',
-      postRequirement: 'বিনামূল্যে অ্যাকাউন্ট তৈরি করুন',
-      becomeSeller: 'কীভাবে কাজ করে দেখুন',
+      primaryCTA: 'ক্রেতা / বিক্রেতা হিসাবে শুরু করুন',
+      secondaryCTA: 'কীভাবে Securely কাজ করে দেখুন',
       trustLine: 'কোন সেটআপ ফি নেই। কোন দীর্ঘমেয়াদী চুক্তি নেই। শুধু নিরাপদ ব্যবসা পেমেন্ট।',
       trustStats: {
         businesses: '৫০০+ যাচাইকৃত ব্যবসা',

@@ -144,44 +144,52 @@ export default function Hero() {
           </div>
         </div>
 
-        {/* Headline */}
-        <h1 className="text-4xl sm:text-5xl md:text-7xl font-bold text-white mb-6 font-[Poppins] drop-shadow-lg">
-          {t.hero.headline}
-        </h1>
+        {/* Headline - English large, Bangla smaller below */}
+        <div className="mb-6">
+          <h1 className="text-4xl sm:text-5xl md:text-7xl font-bold text-white mb-2 font-[Poppins] drop-shadow-lg" data-testid="hero-headline">
+            {t.hero.headline}
+          </h1>
+          <p className="text-xl sm:text-2xl md:text-3xl text-white/80 font-[Poppins] drop-shadow-md" data-testid="hero-headline-bangla">
+            {t.hero.headlineBangla}
+          </p>
+        </div>
 
         {/* Subheadline */}
-        <h2 className="text-lg sm:text-xl md:text-2xl text-white/95 mb-10 max-w-4xl mx-auto font-[Poppins] leading-relaxed drop-shadow-md">
+        <h2 className="text-lg sm:text-xl md:text-2xl text-white/95 mb-10 max-w-4xl mx-auto font-[Poppins] leading-relaxed drop-shadow-md" data-testid="hero-subheadline">
           {t.hero.subheadline}
         </h2>
 
-        {/* CTA Buttons with Hover Animations */}
-        <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
-          <Link href="/signup?role=buyer">
+        {/* CTA Buttons */}
+        <div className="flex flex-col sm:flex-row gap-4 justify-center mb-6">
+          <Link href="/signup">
             <Button 
               size="lg" 
               className="bg-primary hover:bg-primary/90 text-white px-10 py-6 text-lg font-semibold shadow-xl transition-all hover:scale-105 hover:shadow-2xl" 
-              data-testid="button-post-requirement"
+              data-testid="button-primary-cta"
             >
-              {t.hero.postRequirement}
+              {t.hero.primaryCTA}
             </Button>
           </Link>
-          <Link href="/signup?role=seller">
-            <Button
-              size="lg"
-              variant="outline"
-              className="border-2 border-accent/80 bg-accent/10 text-white hover:bg-accent/20 backdrop-blur-md px-10 py-6 text-lg font-semibold shadow-xl transition-all hover:scale-105 hover:shadow-2xl"
-              data-testid="button-become-seller"
-            >
-              {t.hero.becomeSeller}
-            </Button>
-          </Link>
+          <Button
+            size="lg"
+            variant="outline"
+            onClick={() => {
+              const element = document.getElementById('how-it-works');
+              if (element) {
+                element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }
+            }}
+            className="border-2 border-white/80 bg-white/10 text-white hover:bg-white/20 backdrop-blur-md px-10 py-6 text-lg font-semibold shadow-xl transition-all hover:scale-105 hover:shadow-2xl"
+            data-testid="button-secondary-cta"
+          >
+            {t.hero.secondaryCTA}
+          </Button>
         </div>
 
-        {/* Trust Indicator */}
-        <div className="border-t border-white/20 pt-6 max-w-2xl mx-auto">
-          <p className="text-sm md:text-base text-white/90 font-medium drop-shadow-md flex items-center justify-center gap-2">
-            <Shield className="w-5 h-5 text-accent" />
-            <span>{t.hero.trustLine}</span>
+        {/* Micro text below buttons */}
+        <div className="mb-8">
+          <p className="text-sm md:text-base text-white/90 font-medium drop-shadow-md" data-testid="hero-micro-text">
+            {t.hero.trustLine}
           </p>
         </div>
       </div>
