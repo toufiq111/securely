@@ -144,15 +144,10 @@ export default function Hero() {
           </div>
         </div>
 
-        {/* Headline - English large, Bangla smaller below */}
-        <div className="mb-6">
-          <h1 className="text-4xl sm:text-5xl md:text-7xl font-bold text-white mb-2 font-[Poppins] drop-shadow-lg" data-testid="hero-headline">
-            {t.hero.headline}
-          </h1>
-          <p className="text-xl sm:text-2xl md:text-3xl text-white/80 font-[Poppins] drop-shadow-md" data-testid="hero-headline-bangla">
-            {t.hero.headlineBangla}
-          </p>
-        </div>
+        {/* Headline */}
+        <h1 className="text-4xl sm:text-5xl md:text-7xl font-bold text-white mb-6 font-[Poppins] drop-shadow-lg" data-testid="hero-headline">
+          {t.hero.headline}
+        </h1>
 
         {/* Subheadline */}
         <h2 className="text-lg sm:text-xl md:text-2xl text-white/95 mb-10 max-w-4xl mx-auto font-[Poppins] leading-relaxed drop-shadow-md" data-testid="hero-subheadline">
