@@ -1,10 +1,10 @@
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import Hero from '@/components/Hero';
-import InvestorSection from '@/components/InvestorSection';
+import WhoForSection from '@/components/WhoForSection';
 import ProblemSection from '@/components/ProblemSection';
-import SolutionSection from '@/components/SolutionSection';
 import HowItWorksSection from '@/components/HowItWorksSection';
+import SolutionSection from '@/components/SolutionSection';
 import TestimonialsSection from '@/components/TestimonialsSection';
 import FAQSection from '@/components/FAQSection';
 import CTASection from '@/components/CTASection';
@@ -15,10 +15,10 @@ export default function Home() {
       <Navbar />
       <main className="flex-1">
         <Hero />
-        <InvestorSection />
+        <WhoForSection />
         <ProblemSection />
-        <SolutionSection />
         <HowItWorksSection />
+        <SolutionSection />
         <TestimonialsSection />
         <FAQSection />
         <CTASection />

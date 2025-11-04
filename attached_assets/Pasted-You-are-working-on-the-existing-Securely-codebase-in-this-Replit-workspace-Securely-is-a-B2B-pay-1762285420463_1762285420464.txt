@@ -1,0 +1,244 @@
+You are working on the existing Securely codebase in this Replit workspace.
+
+Securely is a B2B payment security and escrow platform for Bangladesh. The product is already built:
+- Public pages: Home, Marketplace, Why Securely, About Us, Contact.
+- Auth + dashboards: Buyer dashboard, Seller dashboard, RFQs, secure payment invites, verification, etc.
+
+IMPORTANT:
+- My Replit credits are limited.
+- DO NOT change backend logic, APIs, DB models, or routing.
+- DO NOT add new packages unless absolutely necessary.
+- ONLY update copy and small layout on public pages (Home and Why Securely) to make them highly user-centric and conversion-focused.
+- Keep the dashboards and core flows as they are.
+
+Right now, some sections (like “For Investors & Partners”, “Business Model”, “Traction”) feel like a pitch deck. I want the website to speak to **real business users**, not investors.
+
+Please do the following:
+
+=====================================
+1) HOME PAGE – USER-CENTRIC, EMOTIONAL COPY
+=====================================
+
+Keep the existing structure and styling, but change the content to speak directly to buyers and sellers.
+
+A. HERO SECTION (TOP OF HOME)
+
+Update hero text to something like this:
+
+Headline:
+“Get paid safely for every B2B deal.”
+
+Subheadline:
+“Securely protects payments between businesses in Bangladesh with digital escrow. Funds are held safely until goods or services are delivered — so buyers and suppliers can work together without fear of delays or fraud.”
+
+Buttons:
+- Primary button: “Create Free Account”
+- Secondary button: “See How It Works”
+
+Below buttons, add a small reassurance line:
+“No setup fees. No long contracts. Just safer business payments.”
+
+Do NOT change hero layout structure, only the text.
+
+B. SECTION: “Who is Securely for?”
+
+Just below the hero, add a simple 3-card section:
+
+Title: “Made for the way you already do business”
+
+Cards:
+
+1) Contractors & project owners  
+   “Secure large material and service payments with confidence. Protect both sides on construction, infrastructure, and long-term projects.”
+
+2) Traders, importers & exporters  
+   “Use escrow for containers, bulk orders, and repeat shipments — even when you’re working with a new partner for the first time.”
+
+3) Agencies & service providers  
+   “Lock in project milestones with secure payouts so you don’t chase clients for months after delivering the work.”
+
+Use existing card styles.
+
+C. SECTION: “The problem we fix”
+
+Add a short section that explains the emotion behind the product:
+
+Title: “Tired of late payments and broken promises?”
+
+Paragraph:
+“In Bangladesh, it’s normal to wait weeks or months to get paid. Deals are based on ‘bhai er kotha’ and phone calls, not on clear protections. One delay or dispute can destroy trust — and your cash flow.”
+
+Bullet list:
+- Advance paid, but goods never arrive on time  
+- Goods delivered, but payment keeps getting delayed  
+- New suppliers you don’t fully know  
+- No neutral party in the middle when something goes wrong
+
+Closing line:
+“Securely lets you keep doing business — but with a safety net.”
+
+D. SECTION: “How Securely works”
+
+Keep this simple, 3 or 4 steps max:
+
+Title: “How Securely protects your deal”
+
+Steps:
+
+1) Create a secure deal  
+   “Buyer enters the deal details and invites the seller to Securely. Both parties review the amount, delivery date, and payment condition.”
+
+2) Money is held in escrow  
+   “Buyer pays into Securely’s protected account. Funds are locked — seller can see that money is ready, but cannot withdraw yet.”
+
+3) Delivery & confirmation  
+   “Seller delivers goods or services and uploads any proof or documents. Buyer reviews and confirms that everything is OK.”
+
+4) Payment is released  
+   “When both sides agree, Securely releases the funds to the seller. If there’s a problem, our dispute flow helps find a fair solution.”
+
+E. SECTION: “Why businesses feel safe with Securely”
+
+Replace any investor language here with user benefits:
+
+Title: “Why businesses feel safe with Securely”
+
+Key points (cards or bullet list):
+
+- Verified businesses  
+  “Sellers submit trade license, TIN/BIN, NID, and business documents so you know who you’re working with.”
+
+- Escrow, not blind trust  
+  “Payments stay locked until conditions are met — protecting both buyer and seller.”
+
+- Deal history in one place  
+  “See your RFQs, quotations, secure deals, and payment status from a single dashboard.”
+
+- Built for Bangladesh  
+  “Designed around local trade realities, from bulk materials and shipments to agency retainers.”
+
+F. SECTION: “Still thinking about it?”
+
+Add a final call-to-action section near the bottom:
+
+Title: “No more chasing payments or taking risky advances”
+
+Text:
+“Whether you’re paying ১ লক্ষ or ১ কোটি, you deserve peace of mind. Securely gives you a simple way to protect your next deal — with the same people you already work with.”
+
+Button: “Create Free Account”
+
+This is all front-end / text only. Do not add new back-end logic.
+
+=====================================
+2) “WHY SECURELY” PAGE – DEEPER EXPLANATION FOR USERS
+=====================================
+
+This page should answer every big question a cautious buyer or seller has. Replace investor-style blocks (“Business Model”, “Traction”, “For Investors & Partners”) with user-centric sections.
+
+A. HERO SECTION
+
+Title:
+“Why businesses trust Securely with high-value payments”
+
+Subtitle:
+“When you’re moving serious money, a simple bank transfer is not enough. Securely adds an extra layer of protection so you can say ‘yes’ to more deals — even with new partners.”
+
+B. SECTION: “Built for real B2B deals in Bangladesh”
+
+Text block:
+
+“In Bangladesh, most B2B deals still happen on phone calls and WhatsApp messages. There is trust — but there is also risk. One delay, one wrong shipment, one dishonest partner can block your entire cash flow.
+
+Securely is built for:
+- construction and building materials  
+- garments and textiles  
+- trading & distribution  
+- import/export  
+- agencies and service providers  
+
+If your deals involve POs, invoices, and multiple milestones, Securely is for you.”
+
+C. SECTION: “Protection for both sides”
+
+Make a two-column section:
+
+Left column – “For Buyers”
+- “See that money is reserved for the deal before you start.”  
+- “Release payment only when delivery or work is completed.”  
+- “Keep a full record of terms, dates, and documents.”
+
+Right column – “For Sellers”
+- “Know the buyer has actually funded the deal before you ship.”  
+- “Avoid endless ‘payment next week’ promises.”  
+- “Show your reliability with a verified profile and on-time delivery history.”
+
+D. SECTION: “What happens if something goes wrong?”
+
+Title:
+“If there is a problem, you are not alone”
+
+Text:
+“Business is unpredictable. A shipment is late. A buyer is not happy with quality. With a normal bank transfer, you are on your own.
+
+With Securely:
+- Deal terms and payment conditions are clearly recorded at the start.  
+- Both sides can upload documents, photos, and notes.  
+- If there’s a dispute, Securely’s team reviews the situation against the agreed terms and helps decide a fair outcome.  
+- Funds are not released blindly while there is an active dispute.”
+
+(Describe the policy in plain language only; no need to change your actual dispute logic right now.)
+
+E. SECTION: “Simple, transparent pricing”
+
+Here we keep your existing fee ideas but as user-friendly pricing, not “business model” language. Use 2–3 cards.
+
+Title:
+“Only pay when a deal is protected”
+
+Card 1 – “Secure payment fee”
+“0.8% – 2% per completed secure deal  
+Charged only when payment is successfully released. No hidden charges, no fees for failed or cancelled deals.”
+
+Card 2 – “Verified seller plan”
+“Optional monthly plan for sellers who want a premium verified badge and higher visibility in RFQs. Helps you stand out to serious buyers.”
+
+Card 3 – (optional) “Dispute resolution”
+“A small fee may apply for complex disputes that need deeper investigation and arbitration. You’ll always see fees clearly before confirming.”
+
+Keep it human and simple; no investor jargon like “monetization” or “LTV”.
+
+F. SECTION: FAQ
+
+Add an FAQ block at the bottom with 5–6 key questions users actually have. Example:
+
+Title: “Frequently asked questions”
+
+Q1: “Is my money safe with Securely?”  
+A1: “Funds are held in a separate escrow account and cannot be withdrawn until both buyer and seller confirm delivery based on the agreed payment condition.”
+
+Q2: “Do I need to change my bank?”  
+A2: “No. You keep using your existing bank or MFS. Securely simply sits in the middle as a neutral, digital escrow layer.”
+
+Q3: “What if the other party refuses to confirm?”  
+A3: “If there is a conflict, our team reviews the deal terms and evidence from both sides. We aim for a fair decision and may issue a refund, partial payment, or full release depending on the situation.”
+
+Q4: “Can I use Securely for small deals?”  
+A4: “Yes. You can protect both small and large deals. Many businesses start with one or two test deals and then move their larger payments to Securely once they see the benefits.”
+
+Q5: “How do I become a verified seller?”  
+A5: “Upload your trade license, TIN/BIN, NID, and business documents in the verification section. Once approved, you’ll receive a visible ‘Verified Seller’ badge.”
+
+Q6: “Is there any long-term contract?”  
+A6: “No. You can start, pause, or stop using Securely at any time. You only pay fees on completed secure deals.”
+
+=====================================
+3) CLEANUP
+=====================================
+
+- Remove or repurpose any existing sections named “For Investors & Partners”, “Business Model”, “Traction”, or “Future Vision” that speak in investor language. Replace them with the user-centric sections above.
+- Do not change marketplace, dashboards, or logged-in experience.
+- Keep all styling consistent with the current design system (same colors, typography, spacing).
+- After changes, ensure the app still builds and runs correctly.
+
+Only perform minimal, copy-focused front-end edits for the Home and Why Securely pages as described.
