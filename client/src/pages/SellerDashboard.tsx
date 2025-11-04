@@ -130,14 +130,17 @@ export default function SellerDashboard() {
                   <AlertCircle className="h-6 w-6 text-chart-2" />
                 </div>
                 <div className="flex-1">
-                  <h3 className="text-lg font-semibold mb-2">Your account is not verified</h3>
-                  <p className="text-muted-foreground mb-4">
-                    Upload your KYC documents to become a verified seller and unlock premium benefits including the blue verification badge.
+                  <h3 className="text-lg font-semibold mb-2">Get Verified to Win More Bids</h3>
+                  <p className="text-muted-foreground mb-2">
+                    Submit your trade license, NID, and TIN/BIN to become a verified seller.
+                  </p>
+                  <p className="text-sm text-muted-foreground mb-4">
+                    Verified sellers rank higher, receive a trust badge, and qualify for escrow-backed deals worth ৳999/month.
                   </p>
                   <Link href="/seller/verification">
                     <Button data-testid="button-verify-now">
                       <Shield className="h-4 w-4 mr-2" />
-                      Verify Now
+                      Start Verification
                     </Button>
                   </Link>
                 </div>
@@ -152,9 +155,12 @@ export default function SellerDashboard() {
                   <Shield className="h-6 w-6 text-primary" />
                 </div>
                 <div className="flex-1">
-                  <h3 className="text-lg font-semibold mb-2">Verification Pending</h3>
-                  <p className="text-muted-foreground">
-                    Your verification documents are under review. Our team will get back to you within 2-3 business days.
+                  <h3 className="text-lg font-semibold mb-2">Verification in Progress</h3>
+                  <p className="text-muted-foreground mb-1">
+                    Our team is reviewing your trade license, NID, and TIN/BIN documents.
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    You will receive an email within 2-3 business days once verification is complete.
                   </p>
                 </div>
               </div>
@@ -168,9 +174,17 @@ export default function SellerDashboard() {
                   <AlertCircle className="h-6 w-6 text-destructive" />
                 </div>
                 <div className="flex-1">
-                  <h3 className="text-lg font-semibold mb-2">Verification Rejected</h3>
-                  <p className="text-muted-foreground mb-4">
-                    Your verification was rejected. Please resubmit with correct documents or contact support for assistance.
+                  <h3 className="text-lg font-semibold mb-2">Verification Incomplete</h3>
+                  <p className="text-muted-foreground mb-1">
+                    We could not verify your submitted documents. Common issues include:
+                  </p>
+                  <ul className="text-sm text-muted-foreground list-disc list-inside mb-3 space-y-1">
+                    <li>Unclear or expired trade license images</li>
+                    <li>Mismatched NID information</li>
+                    <li>Missing TIN/BIN certificate</li>
+                  </ul>
+                  <p className="text-sm text-muted-foreground mb-4">
+                    Please resubmit clear, valid documents. Contact support@securelybd.com if you need help.
                   </p>
                   <Link href="/seller/verification">
                     <Button variant="destructive" data-testid="button-resubmit">
